@@ -9,6 +9,7 @@ import { VALID } from './codes.js';
 import { isRealDate, isTime } from '../lib/dates.js';
 import { isSettingKey } from './settings.js';
 import { STATES } from './holidays.js';
+import { PARTIAL_LEAVE_CODES, allowsPartialLeave } from './leave.js';
 
 const bad = (msg) => new HttpError(400, msg);
 
@@ -54,7 +55,7 @@ function optionalTime(v, which) {
  * a malformed record must never be mistaken for an instruction to delete data.
  * Clearing uses clearedValue - the calendar's own code for that date.
  */
-export function parseDay(rec, date, clearedValue) {
+export function parseDay(rec, date, clearedValue, stdDayHours = 24) {
   if (rec === null) return clearedValue(date);
   requireObject(rec, `record for ${date}`);
   if (!Object.hasOwn(rec, 'code')) throw bad(`missing code for ${date}`);
@@ -63,11 +64,22 @@ export function parseDay(rec, date, clearedValue) {
   const code = rec.code.toUpperCase();
   if (!VALID.has(code)) throw bad(`unknown code: ${code}`);
   if (rec.comment != null && typeof rec.comment !== 'string') throw bad(`comment for ${date} must be text`);
+  const leave = {};
+  const hasLeave = (rec.leaveCode != null && rec.leaveCode !== '') || (rec.leaveMinutes != null && rec.leaveMinutes !== 0);
+  if (hasLeave) {
+    if (!allowsPartialLeave(code)) throw bad(`partial leave for ${date} needs an Office or Home day`);
+    if (!PARTIAL_LEAVE_CODES.has(rec.leaveCode)) throw bad('partial leave must be Sick or Parental leave');
+    if (!Number.isInteger(rec.leaveMinutes) || rec.leaveMinutes <= 0 || rec.leaveMinutes >= stdDayHours * 60) {
+      throw bad('partial leave must be at least one minute and less than a standard day; use a leave day for a full day off');
+    }
+    Object.assign(leave, { leaveCode: rec.leaveCode, leaveMinutes: rec.leaveMinutes });
+  }
   return {
     code,
     in: optionalTime(rec.in, 'in'),
     out: optionalTime(rec.out, 'out'),
     comment: rec.comment ? String(rec.comment).slice(0, 500) : null,
+    ...leave,
   };
 }
 

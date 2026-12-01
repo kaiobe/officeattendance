@@ -10,6 +10,28 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.0.1 - 2026-12-01
+
+- 
+
+## 2.0.0 - 2026-12-01
+
+- **Partial sick and parental leave.** On an Office or Home day, open Partial leave,
+  choose Sick or Parental, enter the exact hours/minutes, and save. Remove it from
+  the same panel. Calendar cells show O/S, O/PL, H/S or H/PL; the year legend totals
+  partial leave in hours separately from full leave days.
+- **Full day count, reduced hours target.** Partial leave keeps one Office/Home day
+  in the days rule. The hours requirement is 50% × (standard work hours − partial
+  leave hours). Actual office time still comes from In/Out. Untimed future Office days
+  estimate only the remaining work hours. The live Today card uses the same rule.
+- Time edits and switching Office/Home preserve partial leave. A full-day leave or
+  non-work code clears it. Validation requires a positive duration shorter than the
+  standard day and prevents a settings change that would invalidate existing leave.
+- **Storage update.** SQLite adds leave_code and leave_minutes columns on startup.
+  Both storage editions and JSON/cloud backups retain the optional leave fields;
+  old backups remain importable. CSV adds partial_leave_code and partial_leave_minutes.
+  Use v2.0.0 or newer to restore backups containing partial leave.
+
 ## 1.20.0 - 2026-10-29
 
 - **The phone's "so far" card is live while you're at work.** On the Today tab, once you've

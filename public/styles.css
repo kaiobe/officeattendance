@@ -504,6 +504,18 @@ td.stat.patchy, td.stat.patchy span { color: var(--warning); font-weight: 560; }
 .logcol.what { grid-area: what; border-right: 0; padding: 0 0 0 22px; }
 .logcol.hours .times { margin-top: 0; }
 .comment-field { margin-top: 14px; }
+.partial-leave { margin-top: 14px; border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; }
+.partial-leave summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.partial-leave summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#partialLeaveSummary { color: var(--text-2); font-weight: 400; }
+.leave-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+.leave-fields select, .leave-fields input { min-height: 42px; font-size: 16px; }
+.leave-impact { margin: 8px 0; font-size: 12px; color: var(--text-2); }
+.leave-actions { display: flex; gap: 8px; }
+.leave-actions button { min-height: 38px; }
+.partial-total { color: var(--text-2); font-size: 11px; }
+.month-leave { font-size: 11px; }
+.cell button.has-leave { font-size: 8px; letter-spacing: -.04em; }
 #logCard.weekend :is(.chip, .punch, .tiny, input):disabled { opacity: .45; cursor: not-allowed; }
 /* A weekend on its own: just its W, nothing to try and be refused */
 #logCard.locked :is(.logcol.hours, .comment-field) { display: none; }

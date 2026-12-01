@@ -14,6 +14,7 @@ import { daysStat, hoursStat } from './stat.js';
 import { describe } from './grid.js';
 import { attempt } from './dialogs.js';
 import { applyCodeTo } from './log.js';
+import { leaveMinutesOf } from '../core/leave.js';
 import { pad, weekdayOf, daysInMonth, datesBetween, DAY_NAMES, MONTH_SHORT, parseIso } from '../lib/dates.js';
 
 let ctx = { openDay: () => {} };
@@ -129,7 +130,7 @@ export function renderMonth() {
     const label = esc(describe(date, rec, def));
     const pressed = sel.on ? ` aria-pressed="${inRange.has(date)}"` : '';
     html += `<button class="${cls}"${style} data-day="${date}" aria-label="${label}"${pressed}${date === S.today ? ' aria-current="date"' : ''}>`
-      + `<span class="d">${d}</span>${weekend ? 'W' : def ? rec.code : ''}${rec?.in && rec?.out ? '<span class="dot"></span>' : ''}</button>`;
+      + `<span class="d">${d}</span><span>${weekend ? 'W' : def ? rec.code : ''}${leaveMinutesOf(rec) ? `<span class="month-leave">/${rec.leaveCode}</span>` : ''}</span>${rec?.in && rec?.out ? '<span class="dot"></span>' : ''}</button>`;
   }
   $('mGrid').innerHTML = html;
   $('mGrid').querySelectorAll('button[data-day]').forEach((b) => {

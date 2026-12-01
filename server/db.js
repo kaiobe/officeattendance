@@ -19,6 +19,8 @@ export function openDb(file) {
       in_time TEXT,
       out_time TEXT,
       comment TEXT,
+      leave_code TEXT,
+      leave_minutes INTEGER NOT NULL DEFAULT 0,
       updated TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS settings (
@@ -30,6 +32,12 @@ export function openDb(file) {
       value TEXT NOT NULL
     );
   `);
+  // Additive migration: old days remain full days with no partial leave.
+  const columns = new Set(db.prepare('PRAGMA table_info(days)').all().map((r) => r.name));
+  transaction(db, () => {
+    if (!columns.has('leave_code')) db.exec('ALTER TABLE days ADD COLUMN leave_code TEXT');
+    if (!columns.has('leave_minutes')) db.exec('ALTER TABLE days ADD COLUMN leave_minutes INTEGER NOT NULL DEFAULT 0');
+  });
   return db;
 }
 
@@ -78,7 +86,10 @@ export function setSettings(db, patch) {
   return getSettings(db);
 }
 
-const toRec = (r) => ({ code: r.code, in: r.in_time || null, out: r.out_time || null, comment: r.comment || null });
+const toRec = (r) => ({
+  code: r.code, in: r.in_time || null, out: r.out_time || null, comment: r.comment || null,
+  ...(r.leave_code && r.leave_minutes > 0 ? { leaveCode: r.leave_code, leaveMinutes: r.leave_minutes } : {}),
+});
 
 export function getDays(db, from, to) {
   const out = {};
@@ -105,12 +116,13 @@ export function upsertDay(db, date, rec) {
     return;
   }
   stmt(db, `
-    INSERT INTO days (date, code, in_time, out_time, comment, updated)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO days (date, code, in_time, out_time, comment, updated, leave_code, leave_minutes)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(date) DO UPDATE SET
       code = excluded.code, in_time = excluded.in_time,
-      out_time = excluded.out_time, comment = excluded.comment, updated = excluded.updated
-  `).run(date, rec.code, rec.in || null, rec.out || null, rec.comment || null, new Date().toISOString());
+      out_time = excluded.out_time, comment = excluded.comment, updated = excluded.updated,
+      leave_code = excluded.leave_code, leave_minutes = excluded.leave_minutes
+  `).run(date, rec.code, rec.in || null, rec.out || null, rec.comment || null, new Date().toISOString(), rec.leaveCode || null, rec.leaveMinutes || 0);
 }
 
 export const deleteDaysBetween = (db, from, to) => stmt(db, 'DELETE FROM days WHERE date >= ? AND date <= ?').run(from, to);

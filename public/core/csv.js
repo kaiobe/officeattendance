@@ -13,7 +13,7 @@ function cell(v) {
 
 /** One row per logged day, in date order. */
 export function toCsv(days) {
-  const rows = [['date', 'weekday', 'month', 'code', 'in', 'out', 'hours', 'comment']];
+  const rows = [['date', 'weekday', 'month', 'code', 'in', 'out', 'hours', 'comment', 'partial_leave_code', 'partial_leave_minutes']];
   for (const date of Object.keys(days).sort()) {
     const r = days[date];
     const mins = minutesBetween(r.in, r.out);
@@ -26,6 +26,8 @@ export function toCsv(days) {
       r.out || '',
       r.in && r.out ? (mins / 60).toFixed(2) : '',
       r.comment || '',
+      r.leaveCode || '',
+      r.leaveMinutes || '',
     ]);
   }
   return rows.map((r) => r.map(cell).join(',')).join('\n');

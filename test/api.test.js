@@ -360,12 +360,12 @@ describe('CSV export', () => {
   test('a comment that looks like a formula is neutralised', async () => {
     await app.put('/api/days', { days: { '2026-10-07': { code: 'O', comment: '=HYPERLINK("http://x","a")' } } });
     const line = (await app.get('/api/export.csv?fy=27')).text.split('\n').find((l) => l.startsWith('2026-10-07'));
-    assert.match(line, /,"'=HYPERLINK\(""http:\/\/x"",""a""\)"$/);
+    assert.match(line, /,"'=HYPERLINK\(""http:\/\/x"",""a""\)",,$/);
   });
 
   test('hours to two places, with a shift across midnight counted', async () => {
     await app.put('/api/days', { days: { '2026-10-20': { code: 'O', in: '22:00', out: '06:30' } } });
     const line = (await app.get('/api/export.csv?fy=27')).text.split('\n').find((l) => l.startsWith('2026-10-20'));
-    assert.equal(line, '2026-10-20,Tue,October,O,22:00,06:30,8.50,');
+    assert.equal(line, '2026-10-20,Tue,October,O,22:00,06:30,8.50,,,');
   });
 });

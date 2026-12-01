@@ -1,5 +1,6 @@
 import { CODE_MAP } from './codes.js';
 import { MONTH_NAMES, daysInMonth, iso, fyMonths, minutesBetween, isTime } from '../lib/dates.js';
+import { leaveMinutesOf } from './leave.js';
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -11,7 +12,7 @@ const round2 = (n) => Math.round(n * 100) / 100;
  *   OFFICE DAYS = days coded O
  *   REQ DAYS = WORK DAYS * officeReqPct
  *   GAP = REQ - OFFICE   (positive = short of requirement)
- *   AVAILABLE HRS = WORK DAYS * stdDayHours
+ *   AVAILABLE HRS = WORK DAYS * stdDayHours - partial leave hours
  *   REQ HRS = AVAILABLE HRS * officeReqPct
  *   OFFICE HRS = sum of (OUT - IN) on office days
  *
@@ -27,8 +28,10 @@ export function summarise(dates, days, settings, todayStr = null) {
   // counted, so being at work doesn't read as hours behind.
   let pastOfficeDays = 0, pastTimedOfficeDays = 0, pastWorkDays = 0, pastOfficeMins = 0;
   // Planned: office days still to come (or today, still in progress). Their
-  // entered times are the plan; one without both times counts as a standard day.
-  let plannedOfficeMins = 0, plannedUntimed = 0;
+  // entered times are the plan; missing times use the standard day less leave.
+  let plannedOfficeMins = 0, plannedUntimed = 0, plannedEstimatedMins = 0;
+  let availableMins = 0, pastAvailableMins = 0, partialLeaveMins = 0, pastPartialLeaveMins = 0;
+  const partialLeaveMinutesByCode = { S: 0, PL: 0 };
   let futureWorkDays = 0;
   let daysWorked = 0, totalWorkDays = 0;
   const byCode = {};
@@ -41,7 +44,15 @@ export function summarise(dates, days, settings, todayStr = null) {
     const timed = def.office && isTime(rec.in) && isTime(rec.out);
     const mins = def.office ? minutesBetween(rec.in, rec.out) : 0;
     const soFar = !todayStr || date < todayStr || (date === todayStr && (!def.office || timed));
-    if (def.workDay) { workDays++; if (soFar) pastWorkDays++; }
+    const leaveMins = def.workDay ? leaveMinutesOf(rec) : 0;
+    const eligibleMins = Math.max(0, settings.stdDayHours * 60 - leaveMins);
+    if (def.workDay) {
+      workDays++;
+      availableMins += eligibleMins;
+      partialLeaveMins += leaveMins;
+      if (leaveMins) partialLeaveMinutesByCode[rec.leaveCode] += leaveMins;
+      if (soFar) { pastWorkDays++; pastAvailableMins += eligibleMins; pastPartialLeaveMins += leaveMins; }
+    }
     if (def.workDay && todayStr && date > todayStr) futureWorkDays++;
     if (def.worked) daysWorked++;
     if (def.keyWork) totalWorkDays++;
@@ -50,11 +61,11 @@ export function summarise(dates, days, settings, todayStr = null) {
       if (timed) { officeMins += mins; timedOfficeDays++; }
       if (soFar) { pastOfficeDays++; if (timed) { pastTimedOfficeDays++; pastOfficeMins += mins; } }
       else if (timed) plannedOfficeMins += mins;
-      else plannedUntimed++;
+      else { plannedUntimed++; plannedEstimatedMins += eligibleMins; }
     }
   }
   const officeHrs = officeMins / 60;
-  const availableHrs = workDays * settings.stdDayHours;
+  const availableHrs = availableMins / 60;
   const reqDays = workDays * settings.officeReqPct;
   const reqHrs = availableHrs * settings.officeReqPct;
   return {
@@ -71,6 +82,9 @@ export function summarise(dates, days, settings, todayStr = null) {
     gapDays: round2(reqDays - officeDays),
     officeHrs: round2(officeHrs),
     availableHrs: round2(availableHrs),
+    partialLeaveHrs: round2(partialLeaveMins / 60),
+    partialLeaveMinutes: partialLeaveMins,
+    partialLeaveMinutesByCode,
     pctHrs: availableHrs ? officeHrs / availableHrs : null,
     reqHrs: round2(reqHrs),
     gapHrs: round2(reqHrs - officeHrs),
@@ -85,22 +99,22 @@ export function summarise(dates, days, settings, todayStr = null) {
     futureWorkDays,
     pastOfficeHrs: round2(pastOfficeMins / 60),
     pastAvgHrsPerOfficeDay: pastTimedOfficeDays ? round2(pastOfficeMins / 60 / pastTimedOfficeDays) : null,
-    pastAvailableHrs: round2(pastWorkDays * settings.stdDayHours),
-    pastReqHrs: round2(pastWorkDays * settings.stdDayHours * settings.officeReqPct),
-    pastGapHrs: round2(pastWorkDays * settings.stdDayHours * settings.officeReqPct - pastOfficeMins / 60),
-    pastPctHrs: pastWorkDays ? (pastOfficeMins / 60) / (pastWorkDays * settings.stdDayHours) : null,
+    pastPartialLeaveHrs: round2(pastPartialLeaveMins / 60),
+    pastAvailableHrs: round2(pastAvailableMins / 60),
+    pastReqHrs: round2(pastAvailableMins / 60 * settings.officeReqPct),
+    pastGapHrs: round2(pastAvailableMins / 60 * settings.officeReqPct - pastOfficeMins / 60),
+    pastPctHrs: pastAvailableMins ? pastOfficeMins / pastAvailableMins : null,
     // With plans: everything entered for the period - hours done, plus the
     // hours planned on days still to come - against the target for all its
     // work days. What a month will come to if the plan holds.
-    ...withPlans(pastOfficeMins, plannedOfficeMins, plannedUntimed, workDays, settings),
+    ...withPlans(pastOfficeMins, plannedOfficeMins, plannedUntimed, plannedEstimatedMins, availableHrs, settings),
     plannedWorkDays: workDays - pastWorkDays,
   };
 }
 
-function withPlans(pastMins, plannedMins, plannedUntimed, workDays, settings) {
-  const estimated = plannedUntimed * settings.stdDayHours;
+function withPlans(pastMins, plannedMins, plannedUntimed, estimatedMins, available, settings) {
+  const estimated = estimatedMins / 60;
   const projOfficeHrs = pastMins / 60 + plannedMins / 60 + estimated;
-  const available = workDays * settings.stdDayHours;
   const req = available * settings.officeReqPct;
   return {
     plannedOfficeHrs: round2(plannedMins / 60 + estimated),

@@ -306,7 +306,7 @@ what a spreadsheet needs to add them up.
 The grid fits the page at 1280px and wider. Under *Days* it shows Work, Office and the
 office **%**. Under *Hours* it shows Office, **H%** and
 **Gap**. Like the day columns, they count everything entered, hours planned ahead
-included. A planned office day with no times counts as a standard day, and totals that
+included. A planned office day with no times counts as a standard day less partial leave, and totals that
 include one are in *italics*. An amber dot means some past office days have no times;
 hover for how many. **All hour columns** adds the workbook's Avail and Req, plus Avg and
 **Timed** (how many office days so far have times, "8 / 9"). The grid then scrolls inside
@@ -599,22 +599,22 @@ WHOLE DAY TARGET = ceil(REQ DAYS)
 GAP            = REQ DAYS − OFFICE DAYS      (positive = short)
 
 OFFICE HRS     = Σ (OUT − IN) on office days
-AVAILABLE HRS  = WORK DAYS × standard day (10.75 h)
+AVAILABLE HRS  = WORK DAYS × standard day (10.75 h) − partial leave hours
 REQ HRS        = AVAILABLE HRS × office requirement (50%)
 % HRS          = OFFICE HRS / AVAILABLE HRS
 ```
 
-For example, 20 work days at 8 standard hours require at least **10 office days
+For example, 20 work days at 8 standard hours with no partial leave require at least **10 office days
 and 80 office hours**. Ten 6-hour office days meet the days rule but leave a
 20-hour shortfall. Standard day length is configurable; it is not inferred from
 the average length of office visits.
 
 Only days actually coded Office or Home enter the denominator. Fill in all work
-days to obtain a complete monthly result. Leave, holidays, weekends, non-working
+days to obtain a complete monthly result. Full-day leave, holidays, weekends, non-working
 days and Working sick remain excluded, following the existing workbook.
 
 Month/Full year include future plans and label them. Future Office days without
-both times use the standard day as an estimate; past Office days without times
+both times use the standard day less any partial leave as an estimate; past Office days without times
 contribute zero hours and are flagged. Equal In/Out times mean a recorded zero
 hours, not an estimate. The average office day uses completed days only.
 Month to date is empty for a financial year that has not started. An Office day
@@ -636,6 +636,37 @@ the app reproduces it.
 
 Standard day, office requirement %, non-working weekday and default in/out times are all
 editable in **Settings**.
+
+### Partial sick or parental leave
+
+Select an **Office** or **Home** day, open **Partial leave**, choose **Sick leave**
+or **Parental leave**, enter the exact duration and select **Save leave**.
+Durations accept `2:30`, `2h 30m` or `2.5` and are stored to the nearest minute.
+**Remove leave** restores that day's full hours requirement. Use a full-day leave
+code when the entire standard day is leave.
+
+The day still counts as **one Office or Home day** for the days target. Only the
+hours requirement changes: subtract leave hours from the standard day before
+applying the office percentage. Actual office hours still come from In/Out times.
+
+Example: on an 8-hour day, 5 hours in the office plus 3 hours sick leave counts as
+one work day and one office day, contributes 5 actual office hours, and adds
+`50% × (8 − 3) = 2.5 hours` to the monthly office-hours target. The Home equivalent
+counts one work day and zero office days/hours, with the same 2.5-hour target.
+
+The calendar shows combinations such as `O/S` and `H/PL`. Open a day to see its
+duration; the year legend lists partial Sick/Parental leave in hours separately
+from full leave days. Editing times or switching Office/Home preserves partial
+leave; choosing a full-day leave or other code removes the partial allocation.
+Partial leave is edited one day at a time because its duration can vary.
+
+JSON/file/cloud backups retain the optional `leaveCode` (`S` or `PL`) and
+`leaveMinutes` fields. CSV adds `partial_leave_code` and `partial_leave_minutes`.
+Existing backups without these fields import as full days. SQLite adds two
+columns automatically on startup, preserving existing entries. Restore new
+partial-leave backups using v2.0.0 or later; earlier releases ignore these fields.
+Reducing the standard day below an existing partial-leave duration is refused
+until those entries are adjusted.
 
 ---
 

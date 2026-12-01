@@ -48,6 +48,7 @@ export function daysStat(s, req, { label = 'Office days' } = {}) {
   const sg = signed(surplus);
   // The why (target, working sick) is on hover; the card shows the figures.
   const why = `${fmtNum(s.officeDays)} office of ${fmtNum(s.workDays)} work days (Office + Home); target ${fmtNum(s.requiredOfficeDays)}`
+    + (s.partialLeaveMinutes ? '. Partial leave keeps the full Office/Home day count' : '')
     + (s.workingSickDays ? `. ${s.workingSickDays} working sick not counted` : '')
     + (s.futureWorkDays ? '. Includes days planned ahead' : '');
   return block({
@@ -67,10 +68,11 @@ export function daysStat(s, req, { label = 'Office days' } = {}) {
 export function hoursStat(s, req, std, { plans = false, label = 'Office hours' } = {}) {
   const work = plans ? s.workDays : s.pastWorkDays;
   const hasPlans = plans && s.plannedWorkDays > 0;
+  const leave = plans ? s.partialLeaveHrs : s.pastPartialLeaveHrs;
   // The working is on hover; the card shows the figures and anything to act on.
-  const why = `Office hours ahead (+) or short (−) of ${Math.round(req * 100)}% × ${work} work ${plural(work, 'day')} × ${fmtDur(std)}`
+  const why = `Office hours ahead (+) or short (−) of ${Math.round(req * 100)}% × (${work} work ${plural(work, 'day')} × ${fmtDur(std)}${leave ? ` − ${fmtDur(leave)} partial leave` : ''})`
     + (hasPlans ? `, including ${fmtDur(s.plannedOfficeHrs)} planned` : ' to date')
-    + (hasPlans && s.plannedUntimedOfficeDays ? `; ${s.plannedUntimedOfficeDays} planned ${plural(s.plannedUntimedOfficeDays, 'day')} without times counted as ${fmtDur(std)}` : '');
+    + (hasPlans && s.plannedUntimedOfficeDays ? `; ${s.plannedUntimedOfficeDays} planned ${plural(s.plannedUntimedOfficeDays, 'day')} without times use the standard day less any partial leave` : '');
   if (!work) return block({ label, value: '—', meter: bar(0, req, 'idle'), title: why });
   const office = plans ? s.projOfficeHrs : s.pastOfficeHrs;
   const need = plans ? s.projReqHrs : s.pastReqHrs;

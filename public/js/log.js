@@ -1,9 +1,10 @@
 /** The "Log a day" card: the selected date, the code chips, times and comment. */
 import { S, saveDays, serverToday, loadState } from './state.js';
-import { $, longDate, shortDate, nowHHMM, fmtDur, plural, codeVars } from './format.js';
+import { $, longDate, shortDate, nowHHMM, fmtDur, fmtClock, parseHours, plural, codeVars } from './format.js';
 import { askConfirm, flash } from './dialogs.js';
 import { isTime } from './timefield.js';
 import { DAY_NAMES, weekdayOf, minutesBetween, isWeekend, fyOfDate } from '../lib/dates.js';
+import { allowsPartialLeave, partialLeaveFor, leaveMinutesOf } from '../core/leave.js';
 
 /** Codes the calendar puts down by itself - not something you log. */
 const CALENDAR = new Set(['W', 'NW', 'PH']);
@@ -12,6 +13,7 @@ let punching = false;
 
 let rerender = () => {};
 let renderedFor = null;          // the date the fields currently show
+let leaveDirty = false;
 
 /** Set a field from the record, unless you're typing in it right now. */
 function fill(id, value, sameDay) {
@@ -77,10 +79,73 @@ export function renderLog() {
   fill('inTime', rec.in || '', sameDay);
   fill('outTime', rec.out || '', sameDay);
   fill('comment', rec.comment || '', sameDay);
+  renderPartialLeave(rec, sameDay, multi);
   // What's on record, so a direct edit of a time can be compared against it
   // and offered back if the change wasn't intended.
   S.prevTimes = { in: rec.in || '', out: rec.out || '' };
   updateHrs();
+}
+
+function renderPartialLeave(rec, sameDay, multi) {
+  const panel = $('partialLeavePanel');
+  panel.hidden = multi || !allowsPartialLeave(rec.code);
+  if (!sameDay || !allowsPartialLeave(rec.code)) leaveDirty = false;
+  const leave = leaveMinutesOf(rec);
+  if (!sameDay) panel.open = leave > 0;
+  $('partialLeaveSummary').textContent = leave ? ` · ${S.codeMap[rec.leaveCode].short} ${fmtDur(leave / 60)}` : '';
+  if (!leaveDirty) {
+    fill('leaveCode', rec.leaveCode || 'S', sameDay);
+    fill('leaveDuration', leave ? fmtClock(leave / 60) : '', sameDay);
+  }
+  $('removeLeave').hidden = !leave;
+  updateLeaveImpact();
+}
+
+function enteredLeaveMinutes() {
+  const h = parseHours($('leaveDuration').value);
+  return h == null ? null : Math.round(h * 60);
+}
+
+function updateLeaveImpact() {
+  if (!S.summary) return;
+  const mins = enteredLeaveMinutes();
+  const std = S.settings.stdDayHours;
+  const valid = mins != null && mins > 0 && mins < std * 60;
+  $('leaveImpact').hidden = !valid;
+  $('leaveImpact').textContent = valid
+    ? `1 ${S.days[S.sel]?.code === 'H' ? 'Home' : 'Office'} day · ${fmtDur(std - mins / 60)} work hours · ${fmtDur((std - mins / 60) * S.settings.officeReqPct)} office target`
+    : '';
+}
+
+let savingLeave = false;
+async function savePartialLeave(remove = false) {
+  if (savingLeave) return;
+  const date = S.sel, rec = S.days[date];
+  if (!rec || !allowsPartialLeave(rec.code) || S.range.length > 1) return;
+  const mins = remove ? 0 : enteredLeaveMinutes();
+  if (!remove && (mins == null || mins <= 0 || mins >= S.settings.stdDayHours * 60)) {
+    flash('Enter partial leave of at least one minute and less than your standard day.', true);
+    $('leaveDuration').focus();
+    return;
+  }
+  savingLeave = true;
+  const controls = ['saveLeave', 'removeLeave', 'leaveCode', 'leaveDuration'].map($);
+  controls.forEach((el) => { el.disabled = true; });
+  try {
+    const saved = await saveDays({ [date]: {
+      code: rec.code, ...fields(rec.code),
+      leaveCode: remove ? null : $('leaveCode').value, leaveMinutes: mins,
+    } }, remove ? 'Partial leave removed' : 'Partial leave saved');
+    if (saved && S.sel === date) {
+      leaveDirty = false;
+      $('leaveDuration').value = remove ? '' : fmtClock(mins / 60);
+      if (remove) $('leaveCode').value = 'S';
+      updateLeaveImpact();
+    }
+  } finally {
+    savingLeave = false;
+    controls.forEach((el) => { el.disabled = false; });
+  }
 }
 
 /**
@@ -144,7 +209,10 @@ function showPunched(text, undo) {
 
 const weekendRefused = () => { flash("Weekends aren't work days, so they can't be changed", true); return false; };
 
-const fields = () => ({ in: $('inTime').value || null, out: $('outTime').value || null, comment: $('comment').value || null });
+const fields = (code = S.days[S.sel]?.code) => ({
+  in: $('inTime').value || null, out: $('outTime').value || null, comment: $('comment').value || null,
+  ...partialLeaveFor(code, S.days[S.sel]),
+});
 
 /**
  * Apply a code to the selected day, or to every day in a range. A range skips
@@ -154,7 +222,7 @@ const fields = () => ({ in: $('inTime').value || null, out: $('outTime').value |
  */
 async function applyCode(code) {
   if (S.range.length <= 1 && isWeekend(S.sel)) return weekendRefused();
-  if (S.range.length <= 1) return saveDays({ [S.sel]: code === '' ? null : { code, ...fields() } });
+  if (S.range.length <= 1) return saveDays({ [S.sel]: code === '' ? null : { code, ...fields(code) } });
   return applyCodeTo(S.range, code);
 }
 
@@ -172,7 +240,7 @@ export async function applyCodeTo(dates, code) {
   const payload = {};
   for (const date of targets) {
     const prev = S.days[date] || {};
-    payload[date] = code === '' ? null : { code, in: prev.in, out: prev.out, comment: prev.comment };
+    payload[date] = code === '' ? null : { code, in: prev.in, out: prev.out, comment: prev.comment, ...partialLeaveFor(code, prev) };
   }
   return saveDays(payload, `${targets.length} ${plural(targets.length, 'day')} ${code === '' ? 'cleared' : 'updated'}`
     + (skipped ? ` · ${skipped} weekend/holiday ${plural(skipped, 'day')} left as they were` : ''));
@@ -267,7 +335,7 @@ async function punchNow(force) {
   $(field).value = now;
   S.prevTimes[which] = now;
   updateHrs();
-  const ok = await saveDays({ [date]: { code: 'O', ...fields() } }, null, { quiet: true });
+  const ok = await saveDays({ [date]: { code: 'O', ...fields('O') } }, null, { quiet: true });
   if (!ok || S.sel !== date) return;
   showPunched(`${label} ${now}`,
     () => saveDays({ [date]: before }, 'Put back as it was'));
@@ -290,6 +358,11 @@ export function wireLog(ctx) {
   $('inTime').onchange = () => onTimeEdited('in');
   $('outTime').onchange = () => onTimeEdited('out');
   $('comment').onchange = saveCurrent;
+  $('leaveDuration').oninput = () => { leaveDirty = true; updateLeaveImpact(); };
+  $('leaveCode').onchange = () => { leaveDirty = true; };
+  $('leaveDuration').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); savePartialLeave(); } };
+  $('saveLeave').onclick = () => savePartialLeave();
+  $('removeLeave').onclick = () => savePartialLeave(true);
 
   $('stdTimes').onclick = async () => {
     const date = S.sel;

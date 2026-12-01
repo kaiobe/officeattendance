@@ -1,8 +1,9 @@
 /** The year grid, the key totals under it, the holiday note and the legend. */
 import { S } from './state.js';
-import { $, esc, fmtClock, minutes, fmtNum, longDate, codeVars } from './format.js';
+import { $, esc, fmtClock, fmtDur, minutes, fmtNum, longDate, codeVars } from './format.js';
 import { signedHtml, pctHtml } from './stat.js';
 import { DAY_NAMES, pad, weekdayOf } from '../lib/dates.js';
+import { leaveMinutesOf } from '../core/leave.js';
 
 /**
  * The stat columns. Under Hours the grid shows what matters - office hours,
@@ -62,7 +63,7 @@ function hourStatCells(m, all) {
   const patchy = m.untimedPastOfficeDays > 0;
   const why = [
     patchy ? `${m.untimedPastOfficeDays} of ${m.pastOfficeDays} office days so far have no times` : '',
-    m.plannedUntimedOfficeDays ? `${m.plannedUntimedOfficeDays} planned office ${m.plannedUntimedOfficeDays === 1 ? 'day' : 'days'} without times counted as a standard day` : '',
+    m.plannedUntimedOfficeDays ? `${m.plannedUntimedOfficeDays} planned office ${m.plannedUntimedOfficeDays === 1 ? 'day' : 'days'} without times counted as a standard day less partial leave` : '',
   ].filter(Boolean).join('; ');
   const title = why ? ` title="${why}"` : '';
   const flag = (patchy ? ' flag' : '') + (m.plannedUntimedOfficeDays ? ' est' : '');
@@ -73,7 +74,7 @@ function hourStatCells(m, all) {
   const hpct = has && m.projPctHrs != null ? `<td class="stat${flag}"${title}>${pctHtml(m.projPctHrs, S.settings.officeReqPct)}</td>` : dash;
   const gap = has ? gapCell(hourGap(m), m.workDays, fmtClock, `${title}`).replace('<td class="stat"', `<td class="stat${flag}"`) : dash;
   if (!all) return office + hpct + gap;
-  const avail = `<td class="stat" title="(Office + Home days) × standard day hours">${has ? fmtClock(m.availableHrs) : '—'}</td>`;
+  const avail = `<td class="stat" title="(Office + Home days) × standard day hours − partial leave hours">${has ? fmtClock(m.availableHrs) : '—'}</td>`;
   const reqH = `<td class="stat">${has ? fmtClock(m.projReqHrs) : '—'}</td>`;
   const avg = `<td class="stat">${m.pastAvgHrsPerOfficeDay == null ? '—' : fmtClock(m.pastAvgHrsPerOfficeDay)}</td>`;
   return office + avail + hpct + reqH + gap + avg + timed;
@@ -84,6 +85,7 @@ function describe(date, rec, def) {
   const parts = [`${DAY_NAMES[weekdayOf(date)]} ${longDate(date)}`];
   parts.push(def ? def.label : 'nothing logged');
   if (rec?.in && rec?.out) parts.push(`${rec.in}–${rec.out}`);
+  if (leaveMinutesOf(rec)) parts.push(`${fmtDur(rec.leaveMinutes / 60)} ${S.codeMap[rec.leaveCode].label}; full ${def.label} day count`);
   if (rec?.comment) parts.push(rec.comment);
   if (date === S.today) parts.push('today');
   return parts.join(' · ');
@@ -96,11 +98,11 @@ function dayCell(m, d) {
   const def = rec ? S.codeMap[rec.code] : null;
   const selected = S.range.length > 1 ? S.range.includes(date) : date === S.sel;
   const style = def ? codeVars(def) : '';
-  const cls = [def ? 'code' : 'empty', rec?.code === 'W' ? 'we' : '', selected ? 'sel' : '', date === S.today ? 'today' : ''].filter(Boolean).join(' ');
+  const cls = [def ? 'code' : 'empty', leaveMinutesOf(rec) ? 'has-leave' : '', rec?.code === 'W' ? 'we' : '', selected ? 'sel' : '', date === S.today ? 'today' : ''].filter(Boolean).join(' ');
   const label = esc(describe(date, rec, def));
   return `<td class="cell"><button class="${cls}" style="${style}" data-date="${date}" title="${label}" aria-label="${label}"`
     + ` aria-pressed="${selected}"${date === S.today ? ' aria-current="date"' : ''}>`
-    + `${rec ? rec.code : ''}${rec?.in && rec?.out ? '<span class="mark"></span>' : ''}${rec?.comment ? '<span class="cmt"></span>' : ''}</button></td>`;
+    + `<span>${rec ? rec.code : ''}${leaveMinutesOf(rec) ? `<span class="leave-mark" aria-hidden="true">/${rec.leaveCode}</span>` : ''}</span>${rec?.in && rec?.out ? '<span class="mark"></span>' : ''}${rec?.comment ? '<span class="cmt"></span>' : ''}</button></td>`;
 }
 
 /** What a cell says to a screen reader, for other views too. */
@@ -143,7 +145,7 @@ export function renderLegend() {
   const counts = S.summary.total.byCode;
   $('legend').innerHTML = S.codes.map((c) => `
     <span class="item"><span class="sw code" style="${codeVars(c)}">${c.code}</span>
-    ${c.label} <span class="n">${counts[c.code] || 0}</span></span>`).join('');
+    ${c.label} <span class="n">${counts[c.code] || 0}</span>${S.summary.total.partialLeaveMinutesByCode?.[c.code] ? `<span class="partial-total">+ ${fmtDur(S.summary.total.partialLeaveMinutesByCode[c.code] / 60)} partial</span>` : ''}</span>`).join('');
 }
 
 // The workbook's key panel: two totals counted differently from the monthly rows.

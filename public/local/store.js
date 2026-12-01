@@ -12,6 +12,7 @@
 import { DEFAULT_SETTINGS, isSettingKey } from '../core/settings.js';
 import { requireObject } from '../core/validate.js';
 import { isLoggedDay } from '../core/calendar.js';
+import { partialLeaveFor } from '../core/leave.js';
 
 const EMPTY = () => ({ settings: {}, days: {}, meta: {} });
 
@@ -97,7 +98,7 @@ export function localStore({ key = 'office-attendance', storage, defaults = {} }
     upsertDay(date, rec) {
       change(() => {
         if (rec == null || rec.code == null || rec.code === '') delete doc.days[date];
-        else doc.days[date] = { code: rec.code, in: rec.in || null, out: rec.out || null, comment: rec.comment || null };
+        else doc.days[date] = { code: rec.code, in: rec.in || null, out: rec.out || null, comment: rec.comment || null, ...partialLeaveFor(rec.code, rec) };
       });
     },
     deleteDaysBetween(from, to) {

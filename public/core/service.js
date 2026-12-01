@@ -18,6 +18,7 @@ import { asFy, requireDate, parseDay, parseSettings, requireObject } from './val
 import { SKELETON_CODES, fyBounds, yearSpan, availableFys, clearedValueFor, layCalendar, needsCalendar } from './calendar.js';
 import { toCsv } from './csv.js';
 import { addDays, isWeekend, fyOfDate } from '../lib/dates.js';
+import { leaveMinutesOf } from './leave.js';
 
 /** A file to hand over rather than JSON: the server sends it as an attachment, the phone saves or shares it. */
 export class Download {
@@ -57,7 +58,7 @@ export function createService({ store, today, tz = 'Australia/Melbourne', versio
   function writeDays(entries, settings, { replace = false, strict = true } = {}) {
     const cleared = clearedValueFor(settings);
     const clean = entries.map(([date, rec]) => {
-      const day = parseDay(rec, date, cleared);
+      const day = parseDay(rec, date, cleared, settings.stdDayHours);
       if (!isWeekend(date)) return [date, day];
       const plainW = day.code === 'W' && !day.in && !day.out && !day.comment;
       if (strict && !plainW) throw new HttpError(400, `${date} is a weekend - weekends can't be changed`);
@@ -84,6 +85,14 @@ export function createService({ store, today, tz = 'Australia/Melbourne', versio
       if (!needsCalendar(store, fy)) moved += layCalendar(store, fy, settings, { reapplyFrom: now, onlyFrom: now });
     }
     return moved;
+  }
+
+  function checkLeaveFits(settings) {
+    for (const [date, rec] of Object.entries(store.getAllDays())) {
+      if (leaveMinutesOf(rec) >= settings.stdDayHours * 60) {
+        throw new HttpError(400, `Partial leave on ${date} must be less than the standard day. Adjust that entry before reducing the standard day.`);
+      }
+    }
   }
 
   const routes = {
@@ -126,6 +135,9 @@ export function createService({ store, today, tz = 'Australia/Melbourne', versio
     'PUT /api/settings': ({ body }) => {
       const before = store.getSettings();
       const patch = parseSettings(body);
+      if (patch.stdDayHours !== undefined && patch.stdDayHours !== before.stdDayHours) {
+        checkLeaveFits({ ...before, ...patch });
+      }
       const settings = store.setSettings(patch);
       const calendarChanged = settings.nonWorkingWeekday !== before.nonWorkingWeekday
         || settings.holidayState !== before.holidayState;
@@ -194,6 +206,7 @@ export function createService({ store, today, tz = 'Australia/Melbourne', versio
       const entries = all.filter(([date]) => requireDateOrSkip(date));
       const settings = { ...store.getSettings(), ...settingsPatch };
       const imported = writeDays(entries, settings, { replace: body.replace === true, strict: false });
+      checkLeaveFits(settings);
       store.setSettings(settingsPatch);
       return { imported, skipped: all.length - entries.length };
     },
