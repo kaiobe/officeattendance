@@ -68,7 +68,7 @@ export function parseDay(rec, date, clearedValue, stdDayHours = 24) {
   const hasLeave = (rec.leaveCode != null && rec.leaveCode !== '') || (rec.leaveMinutes != null && rec.leaveMinutes !== 0);
   if (hasLeave) {
     if (!allowsPartialLeave(code)) throw bad(`partial leave for ${date} needs an Office or Home day`);
-    if (!PARTIAL_LEAVE_CODES.has(rec.leaveCode)) throw bad('partial leave must be Sick or Parental leave');
+    if (!PARTIAL_LEAVE_CODES.has(rec.leaveCode)) throw bad('partial leave must be Sick, Parental or Annual leave');
     if (!Number.isInteger(rec.leaveMinutes) || rec.leaveMinutes <= 0 || rec.leaveMinutes >= stdDayHours * 60) {
       throw bad('partial leave must be at least one minute and less than a standard day; use a leave day for a full day off');
     }

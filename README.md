@@ -638,10 +638,10 @@ the app reproduces it.
 Standard day, office requirement %, non-working weekday and default in/out times are all
 editable in **Settings**.
 
-### Partial sick or parental leave
+### Partial sick, parental or annual leave
 
-Select an **Office** or **Home** day, open **Partial leave**, choose **Sick leave**
-or **Parental leave**, enter the exact duration and select **Save leave**.
+Select an **Office** or **Home** day, open **Partial leave**, choose **Sick leave**,
+**Parental leave** or **Annual leave**, enter the exact duration and select **Save leave**.
 Durations accept `2:30`, `2h 30m` or `2.5` and are stored to the nearest minute.
 **Remove leave** restores that day's full hours requirement. Use a full-day leave
 code when the entire standard day is leave.
@@ -655,17 +655,18 @@ one work day and one office day, contributes 5 actual office hours, and adds
 `50% × (8 − 3) = 2.5 hours` to the monthly office-hours target. The Home equivalent
 counts one work day and zero office days/hours, with the same 2.5-hour target.
 
-The calendar shows combinations such as `O/S` and `H/PL`. Open a day to see its
-duration; the year legend lists partial Sick/Parental leave in hours separately
+The calendar shows combinations such as `O/S`, `H/PL` and `O/L`. Open a day to see its
+duration; the year legend lists partial Sick/Parental/Annual leave in hours separately
 from full leave days. Editing times or switching Office/Home preserves partial
 leave; choosing a full-day leave or other code removes the partial allocation.
 Partial leave is edited one day at a time because its duration can vary.
 
-JSON/file/cloud backups retain the optional `leaveCode` (`S` or `PL`) and
+JSON/file/cloud backups retain the optional `leaveCode` (`S`, `PL` or `L`) and
 `leaveMinutes` fields. CSV adds `partial_leave_code` and `partial_leave_minutes`.
 Existing backups without these fields import as full days. SQLite adds two
 columns automatically on startup, preserving existing entries. Restore new
 partial-leave backups using v2.0.0 or later; earlier releases ignore these fields.
+Backups containing partial Annual leave require v2.1.0 or later.
 Reducing the standard day below an existing partial-leave duration is refused
 until those entries are adjusted.
 

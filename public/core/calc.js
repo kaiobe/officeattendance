@@ -1,6 +1,6 @@
 import { CODE_MAP } from './codes.js';
 import { MONTH_NAMES, daysInMonth, iso, fyMonths, minutesBetween, isTime } from '../lib/dates.js';
-import { leaveMinutesOf } from './leave.js';
+import { PARTIAL_LEAVE_CODES, leaveMinutesOf } from './leave.js';
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -31,7 +31,7 @@ export function summarise(dates, days, settings, todayStr = null) {
   // entered times are the plan; missing times use the standard day less leave.
   let plannedOfficeMins = 0, plannedUntimed = 0, plannedEstimatedMins = 0;
   let availableMins = 0, pastAvailableMins = 0, partialLeaveMins = 0, pastPartialLeaveMins = 0;
-  const partialLeaveMinutesByCode = { S: 0, PL: 0 };
+  const partialLeaveMinutesByCode = Object.fromEntries([...PARTIAL_LEAVE_CODES].map((code) => [code, 0]));
   let futureWorkDays = 0;
   let daysWorked = 0, totalWorkDays = 0;
   const byCode = {};

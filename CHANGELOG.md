@@ -10,6 +10,13 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.1.0 - 2026-12-01
+
+- **Partial annual leave.** Annual leave is now available alongside Sick and Parental
+  leave on Office/Home days. It keeps the full day count and reduces the hours target
+  by the same rule. Calendar labels, leave-hour totals, backups and CSV exports
+  retain it using the existing Annual leave code (`L`).
+
 ## 2.0.1 - 2026-12-01
 
 - **Phone Year tab.** The current month has a soft blue highlight, a blue edge and

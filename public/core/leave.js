@@ -1,5 +1,5 @@
 /** Partial leave belongs to an Office/Home day; its day count remains one. */
-export const PARTIAL_LEAVE_CODES = new Set(['S', 'PL']);
+export const PARTIAL_LEAVE_CODES = new Set(['S', 'PL', 'L']);
 export const allowsPartialLeave = (code) => code === 'O' || code === 'H';
 
 /** Preserve leave when editing times or switching Office/Home; other codes clear it. */
