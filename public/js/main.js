@@ -121,7 +121,13 @@ function setTab(tab) {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  window.scrollTo(0, 0);
+  const currentMonth = tab === 'year' && window.matchMedia('(max-width: 700px)').matches
+    ? $('yearList').querySelector('[aria-current="date"]') : null;
+  // Measure after showing the tab, leaving the row just above the fixed navigation.
+  const top = currentMonth
+    ? window.scrollY + currentMonth.getBoundingClientRect().bottom - $('tabbar').getBoundingClientRect().top + 12
+    : 0;
+  window.scrollTo(0, Math.max(0, top));
 }
 
 /** From the month view: open a day on Today. */

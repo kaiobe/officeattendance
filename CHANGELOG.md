@@ -10,6 +10,13 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.1.1 - 2026-12-01
+
+- **Phone Year tab scroll position.** Opening Year places the current month near
+  the bottom of the visible page, above the navigation bar. It accounts for the
+  bar's actual height, including the phone's safe area. Years without the current
+  month open at the top.
+
 ## 2.1.0 - 2026-12-01
 
 - **Partial annual leave.** Annual leave is now available alongside Sick and Parental

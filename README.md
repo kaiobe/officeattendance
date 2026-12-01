@@ -335,6 +335,7 @@ The page splits into three tabs along the bottom:
   (office days as a % of work days), **Days +/-** (ahead or short of the target), then
   **Hours %** (office hours as a % of available hours) and **Hours +/-**, planned days
   included. The current month has a blue highlight; past months are softly greyed.
+  Opening Year brings the current month into view near the bottom, above the tab bar.
   Tap a month to open it in the Month tab.
 
 The date heading is the date picker: tap it to choose a day. *Today* only appears when
