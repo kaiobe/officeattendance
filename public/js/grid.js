@@ -202,6 +202,7 @@ function hourCells(m) {
 }
 
 export function renderYearList(onPickMonth) {
+  const currentMonth = S.today.slice(0, 7);
   // Days: the office share and against the target; then the same for hours.
   const row = (m, label) => {
     const [hpct, hgap] = hourCells(m);
@@ -213,7 +214,12 @@ export function renderYearList(onPickMonth) {
   };
   $('yearList').innerHTML =
     `<div class="yl-row yl-head"><span class="m">Month</span><span title="Office days as a share of work days">Days %</span><span title="Office days ahead (+) or short (−) of the target">Days +/-</span><span title="Office hours as a share of available hours">Hours %</span><span title="Office hours ahead (+) or short (−) of the target">Hours +/-</span></div>`
-    + S.summary.months.map((m, i) => `<button class="yl-row" data-i="${i}" aria-label="Open ${m.name} ${m.year}">${row(m, `${m.name.slice(0, 3)} ${String(m.year).slice(2)}`)}</button>`).join('')
+    + S.summary.months.map((m, i) => {
+      const month = `${m.year}-${pad(m.month)}`;
+      const current = month === currentMonth;
+      const cls = current ? ' yl-current' : month < currentMonth ? ' yl-past' : '';
+      return `<button class="yl-row${cls}" data-i="${i}"${current ? ' aria-current="date" title="Current month"' : ''} aria-label="Open ${m.name} ${m.year}${current ? ', current month' : ''}">${row(m, `${m.name.slice(0, 3)} ${String(m.year).slice(2)}`)}</button>`;
+    }).join('')
     + `<div class="yl-row yl-total">${row(S.summary.total, `FY${S.fy}`)}</div>`;
   $('yearList').querySelectorAll('button[data-i]').forEach((b) => { b.onclick = () => onPickMonth(Number(b.dataset.i)); });
 }

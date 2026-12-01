@@ -334,7 +334,8 @@ The page splits into three tabs along the bottom:
 - **Year** — the tiles and one row per month in place of the 31-column grid: **Days %**
   (office days as a % of work days), **Days +/-** (ahead or short of the target), then
   **Hours %** (office hours as a % of available hours) and **Hours +/-**, planned days
-  included. Tap a month to open it in the Month tab.
+  included. The current month has a blue highlight; past months are softly greyed.
+  Tap a month to open it in the Month tab.
 
 The date heading is the date picker: tap it to choose a day. *Today* only appears when
 you're on another day.

@@ -409,6 +409,13 @@ a { color: var(--accent); }
 }
 .yl-row .m { text-align: left; font-weight: 600; color: var(--text-2); }
 .yl-row > span { white-space: nowrap; }
+.yl-row.yl-current { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.yl-current .m { padding-left: 7px; color: var(--text-1); font-weight: 750; }
+.yl-row.yl-past { background: var(--surface-2); color: var(--text-3); }
+.yl-past .m { color: var(--text-3); }
+.yl-past .num.pos { color: color-mix(in srgb, var(--good-text) 65%, var(--text-3)); }
+.yl-past .num.neg, .yl-past .pct-low { color: color-mix(in srgb, var(--critical) 65%, var(--text-3)); }
+.yl-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 380px) { .yl-row { font-size: 13px; gap: 4px; grid-template-columns: 50px minmax(0, 1fr) minmax(0, .85fr) minmax(0, 1fr) minmax(0, 1.1fr); } }
 @media (max-width: 340px) { .yl-row { font-size: 12px; gap: 3px; grid-template-columns: 50px minmax(0, 1fr) minmax(0, .75fr) minmax(0, 1fr) minmax(0, 1.05fr); } .yearlist { padding-inline: 10px; } }
 .yl-head { min-height: 30px; border-top: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--text-3-strong); }

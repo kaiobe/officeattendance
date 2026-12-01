@@ -12,7 +12,10 @@ and opens an entry here. Nothing else should edit a version by hand.
 
 ## 2.0.1 - 2026-12-01
 
-- 
+- **Phone Year tab.** The current month has a soft blue highlight, a blue edge and
+  a bold month name. Past months use a subtle grey background and softer figures,
+  preserving the red/green attendance cues. The highlight follows today's date
+  across financial years and includes an accessible current-month label.
 
 ## 2.0.0 - 2026-12-01
 
