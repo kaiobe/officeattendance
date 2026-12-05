@@ -263,7 +263,7 @@ hours in case it was a slip.
 A page left open overnight catches up by itself: when it comes back into view it checks
 the date with the server, so *In now* the next morning lands on the right day.
 
-**Grid** — the whole financial year, one row per month. The current month has a soft
+**Grid** — the whole financial year, one row per month. Today has a bright yellow ring. The current month has a soft
 blue band with a blue edge and bold figures; finished months are greyed back, with their
 red and green softened.
 Click any cell to load it into the

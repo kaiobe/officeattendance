@@ -10,6 +10,14 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.3.1 - 2026-12-05
+
+- **Desktop grid: today is bright yellow.** Today's cell has a solid yellow ring with a
+  soft glow, in place of the grey dashed outline, so it stands out from the current
+  month's blue band and the blue selection ring. When today is also the selected day (as
+  it is on load) the yellow ring shows alone, a little thicker. Gold in light mode,
+  brighter yellow in dark. Phone unchanged.
+
 ## 2.3.0 - 2026-12-05
 
 - **Desktop grid fits the screen's height too.** After filling the card's width, the

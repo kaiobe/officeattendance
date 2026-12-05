@@ -11,6 +11,7 @@
   --text-3: #67665f;
   --accent:  #2a78d6;
   --accent-soft: #dcebfb;
+  --today: #f2b705;
   --good:     #0ca30c;
   --warning:  #b57500;
   --critical: #c62f2f;
@@ -39,6 +40,7 @@
     --text-3: #9a9991;
     --accent: #3987e5;
     --accent-soft: #17304d;
+    --today: #ffd60a;
     --good: #3cc23c;
     --warning: #fab219;
     --critical: #ef6b6b;
@@ -65,6 +67,7 @@
   --text-3: #9a9991;
   --accent: #3987e5;
   --accent-soft: #17304d;
+  --today: #ffd60a;
   --good: #3cc23c;
   --warning: #fab219;
   --critical: #ef6b6b;
@@ -770,6 +773,13 @@ table.cal tr.current td { background: var(--accent-soft); box-shadow: 0 0 0 2px 
 table.cal tr.current td.mth { color: var(--text-1); font-weight: 750; border-radius: 8px 0 0 8px; box-shadow: inset 3px 0 var(--accent), 0 0 0 2px var(--accent-soft); padding-left: 9px; }
 table.cal tr.current td:last-child { border-radius: 0 8px 8px 0; }
 table.cal tr.current td.stat { color: var(--text-1); font-weight: 620; }
+
+/* Today: a bright yellow ring, so it stands out from the blue of the current
+   month and the selection. Selected as well (as it is on load), the yellow wins
+   and thickens; the log card already says which day is open. */
+#cal .cell button.today::after { border: 2.5px solid var(--today); opacity: 1; box-shadow: 0 0 8px color-mix(in srgb, var(--today) 55%, transparent); }
+#cal .cell button.today.sel { box-shadow: none; }
+#cal .cell button.today.sel::after { border-width: 3px; }
 
 /* Wide screens: the log card and the totals share the top row, so the grid
    starts higher up the page. */
