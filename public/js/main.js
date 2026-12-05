@@ -5,7 +5,7 @@ import { initTheme, cycleTheme, getTheme, onThemeChange, THEMES, THEME_LABEL, IC
 import { anyDialogOpen, attempt } from './dialogs.js';
 import { renderTiles, renderSoFar, wireTiles, tickSoFar } from './tiles.js';
 import { renderLog, wireLog, punch } from './log.js';
-import { renderGrid, renderLegend, renderKeyTotals, renderGridNote, renderYearList, allHourCols, setAllHourCols, watchGridWidth } from './grid.js';
+import { renderGrid, renderLegend, renderKeyTotals, renderGridNote, renderYearList, allHourCols, setAllHourCols, watchGridWidth, refitGridNext } from './grid.js';
 import { renderMonth, wireMonth, showMonth, endSelecting } from './month.js';
 import { wireSettings } from './settings.js';
 import { installTimeFields } from './timefield.js';
@@ -223,7 +223,7 @@ export async function boot(appVersion) {
 
   document.querySelectorAll('#tabbar button').forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
   watchGridWidth();
-  $('hourColsBtn').onclick = () => { setAllHourCols(!allHourCols()); renderGrid(selectDate); };
+  $('hourColsBtn').onclick = () => { setAllHourCols(!allHourCols()); refitGridNext(); renderGrid(selectDate); };
 
   $('prevDay').onclick = () => selectDate(addDays(S.sel, -1));
   $('nextDay').onclick = () => selectDate(addDays(S.sel, 1));

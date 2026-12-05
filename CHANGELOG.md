@@ -10,6 +10,22 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.3.0 - 2026-12-05
+
+- **Desktop grid fits the screen's height too.** After filling the card's width, the
+  grid shrinks its cells if that gets the year on one screen: the whole page where it
+  can, otherwise the grid down to its FY row. It won't go below 24px cells to do it; on
+  a shorter screen the page scrolls as before. It fits on load, on window resize and
+  when the hour columns change, and picking or editing days no longer resizes it.
+- **Desktop log card is tighter from 1600px wide.** It takes more of the top row (1.4 : 1
+  against the totals), so the codes wrap less, and spare height sits below the punch
+  buttons instead of opening a gap between the date and the times. Less bottom padding
+  under the page.
+- **Desktop grid: part-leave days are split corner to corner.** A diagonal from top right
+  to bottom left divides the cell: the day's code and colour top left (H, O), the leave's
+  bottom right (S, PL, L), with a hairline between. Works in light and dark. The phone
+  is unchanged.
+
 ## 2.2.2 - 2026-12-05
 
 - **Desktop grid: the current month is highlighted.** Its row has a soft blue band with

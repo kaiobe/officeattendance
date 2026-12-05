@@ -306,9 +306,12 @@ up. The **Standard day** setting is typed the same way: `8:45`, `8h 45m`, `845` 
 old `8.75` all mean 8 hours 45 minutes. The CSV export keeps decimal hours, which is
 what a spreadsheet needs to add them up.
 
-The grid fills its card: the day cells grow with the window (20px on a 1280px laptop up
-to about 38px on a 1080p screen) and its text grows with them. From 1600px wide the log
-card and the totals share the top row, so the grid starts higher up. Below about 1250px
+The grid sizes itself to the window: its day cells (20-38px) and text grow as large as
+the card's width allows, then shrink if that keeps the year on one screen - the whole
+page if it can, otherwise the grid down to its FY row. It won't go below 24px cells to
+fit the height; on a shorter screen the page scrolls instead. Picking days doesn't
+resize it; resizing the window does. From 1600px wide the log card and the totals share
+the top row, so the grid starts higher up. Below about 1250px
 the grid scrolls sideways with the month column pinned. Under *Days* it shows Work, Office and the
 office **%**. Under *Hours* it shows Office, **H%** and
 **Gap**. Like the day columns, they count everything entered, hours planned ahead
@@ -662,7 +665,9 @@ one work day and one office day, contributes 5 actual office hours, and adds
 `50% × (8 − 3) = 2.5 hours` to the monthly office-hours target. The Home equivalent
 counts one work day and zero office days/hours, with the same 2.5-hour target.
 
-The calendar shows combinations such as `O/S`, `H/PL` and `O/L`. Open a day to see its
+The calendar shows combinations such as `O/S`, `H/PL` and `O/L`; on the desktop grid the
+cell is split corner to corner (top right to bottom left), the day's code and colour top
+left and the leave's bottom right. Open a day to see its
 duration; the year legend lists partial Sick/Parental/Annual leave in hours separately
 from full leave days. Editing times or switching Office/Home preserves partial
 leave; choosing a full-day leave or other code removes the partial allocation.

@@ -97,12 +97,16 @@ function dayCell(m, d) {
   const rec = S.days[date];
   const def = rec ? S.codeMap[rec.code] : null;
   const selected = S.range.length > 1 ? S.range.includes(date) : date === S.sel;
-  const style = def ? codeVars(def) : '';
+  const leave = leaveMinutesOf(rec) ? S.codeMap[rec.leaveCode] : null;
+  // A part-leave day is split corner to corner: the day's code top left, the
+  // leave bottom right, each in its own colours.
+  const style = (def ? codeVars(def) : '') + (leave ? `;${codeVars(leave).replace(/--c-/g, '--l-')}` : '');
   const cls = [def ? 'code' : 'empty', leaveMinutesOf(rec) ? 'has-leave' : '', rec?.code === 'W' ? 'we' : '', selected ? 'sel' : '', date === S.today ? 'today' : ''].filter(Boolean).join(' ');
   const label = esc(describe(date, rec, def));
   return `<td class="cell"><button class="${cls}" style="${style}" data-date="${date}" title="${label}" aria-label="${label}"`
     + ` aria-pressed="${selected}"${date === S.today ? ' aria-current="date"' : ''}>`
-    + `<span>${rec ? rec.code : ''}${leaveMinutesOf(rec) ? `<span class="leave-mark" aria-hidden="true">/${rec.leaveCode}</span>` : ''}</span>${rec?.in && rec?.out ? '<span class="mark"></span>' : ''}${rec?.comment ? '<span class="cmt"></span>' : ''}</button></td>`;
+    + (leave ? `<span class="split-a" aria-hidden="true">${rec.code}</span><span class="split-b" aria-hidden="true">${rec.leaveCode}</span>` : `<span>${rec ? rec.code : ''}</span>`)
+    + `${rec?.in && rec?.out ? '<span class="mark"></span>' : ''}${rec?.comment ? '<span class="cmt"></span>' : ''}</button></td>`;
 }
 
 /** What a cell says to a screen reader, for other views too. */
@@ -144,18 +148,36 @@ export function renderGrid(onPick) {
     b.onclick = (e) => onPick(b.dataset.date, e.shiftKey, e.ctrlKey || e.metaKey);
   });
   if (focused) $('cal').querySelector(`button[data-date="${focused}"]`)?.focus({ preventScroll: true });
-  fitGrid();
+  // Width now; the height once the rest of the page (key totals, legend) is in.
+  fitGrid({ height: false });
+  if (!fitted || refitNext) requestAnimationFrame(() => fitGrid());
+  fitted = true;
+  refitNext = false;
 }
 
+// The first render and a change of columns fit the height; other re-renders keep the size.
+let fitted = false, refitNext = false;
+export function refitGridNext() { refitNext = true; }
+
 /**
- * Size the day cells to fill the card: the largest --cell (in half pixels,
- * 20-38px) at which the whole table fits. Only the 31 day columns are meant to
- * grow, but the text scales with them, so it measures and corrects rather than
- * working it out once. Below the smallest size it leaves the sideways scroll.
- * Hidden (the phone's Year tab), it does nothing.
+ * Size the day cells (--cell, in half pixels, 20-38px): as large as fits the
+ * card's width and, where it can, the screen's height too, so the whole page -
+ * log card, totals and the year with its legend - is on screen without
+ * scrolling. Where 24px cells can't get the whole page on, it settles for the
+ * grid itself down to its FY row; where that would take cells under 24px (a
+ * short screen), the width decides and the page scrolls, rather than shrink the
+ * grid to fit. Only the 31 day columns
+ * are meant to grow, but the text scales with them, so it measures and
+ * corrects rather than working it out once. Below the smallest size the grid
+ * scrolls sideways. Hidden (the phone's Year tab), it does nothing.
+ *
+ * `height: false` (a re-render: a day picked, a code changed) keeps the size
+ * unless the width no longer fits, so the grid doesn't jump while you use it.
+ * The height is fitted on load, on resize and when the columns change.
  */
-const CELL_MIN = 20, CELL_MAX = 38;
-export function fitGrid() {
+const CELL_MIN = 20, CELL_MAX = 38, FIT_MIN = 24;
+const ROWS = 14;   // the 12 months, the FY row and the header, roughly, as the cells grow
+export function fitGrid({ height = true } = {}) {
   const cal = $('cal');
   const box = cal.parentElement;
   const cs = getComputedStyle(box);
@@ -163,28 +185,58 @@ export function fitGrid() {
   if (avail <= 0 || !cal.offsetWidth) return;
   const clamp = (n) => Math.max(CELL_MIN, Math.min(CELL_MAX, Math.floor(n * 2) / 2));
   const set = (n) => cal.style.setProperty('--cell', `${n}px`);
-  let cell = parseFloat(cal.style.getPropertyValue('--cell')) || 24;
+  const get = () => parseFloat(cal.style.getPropertyValue('--cell')) || 24;
+  const fitsWidth = () => cal.offsetWidth <= avail;
+  if (!height) {
+    let cell = get();
+    while (!fitsWidth() && cell > CELL_MIN) set(cell -= 0.5);
+    return;
+  }
+
+  // The width: grow or shrink towards the largest that fits.
+  let cell = get();
   for (let i = 0; i < 4; i++) {
     const next = clamp(cell + (avail - cal.offsetWidth) / 31);
     if (next === cell) break;
-    cell = next;
-    set(cell);
+    set(cell = next);
   }
-  while (cal.offsetWidth > avail && cell > CELL_MIN) set(cell -= 0.5);
+  while (!fitsWidth() && cell > CELL_MIN) set(cell -= 0.5);
+  const widest = cell;
+
+  // The height: shrink until `bottom()` is on screen, or give up below `floor`.
+  const shrinkTo = (bottom, floor) => {
+    set(cell = widest);
+    for (let i = 0; i < 6; i++) {
+      const over = bottom() - innerHeight;
+      if (over <= 0) return true;
+      const next = clamp(cell - Math.max(0.5, over / ROWS));
+      if (next < floor || next === cell) return false;
+      set(cell = next);
+    }
+    return bottom() <= innerHeight;
+  };
+  const page = () => document.documentElement.scrollHeight;
+  const table = () => cal.getBoundingClientRect().bottom + scrollY + 12;
+  if (shrinkTo(page, FIT_MIN) || shrinkTo(table, FIT_MIN)) return;
+  set(cell = widest);
 }
 
-/** Refit as the card changes width: the window resizing, or the layout shifting around it. */
+/** Refit as the window or the card changes size. */
 let watching = false;
 export function watchGridWidth() {
-  if (watching || typeof ResizeObserver === 'undefined') return;
+  if (watching) return;
   watching = true;
-  let width = 0;
-  new ResizeObserver(([e]) => {
-    const w = Math.round(e.contentRect.width);
-    if (w === width) return;
-    width = w;
-    fitGrid();
-  }).observe($('cal').parentElement);
+  let size = '';
+  let queued = 0;
+  const refit = () => {
+    const s = `${$('cal').parentElement.clientWidth}x${innerHeight}`;
+    if (s === size) return;
+    size = s;
+    cancelAnimationFrame(queued);
+    queued = requestAnimationFrame(() => fitGrid());
+  };
+  addEventListener('resize', refit);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(refit).observe($('cal').parentElement);
 }
 
 export function renderLegend() {

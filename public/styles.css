@@ -514,7 +514,20 @@ td.stat.patchy, td.stat.patchy span { color: var(--warning); font-weight: 560; }
 .leave-actions button { min-height: 38px; }
 .partial-total { color: var(--text-2); font-size: 11px; }
 .month-leave { font-size: 11px; }
-.cell button.has-leave { font-size: 8px; letter-spacing: -.04em; }
+/* A part-leave day: split corner to corner, top right to bottom left. The day's
+   code and colour top left, the leave's bottom right, a hairline between. */
+.cell button.has-leave { --sa: var(--c-bg); --sa-fg: var(--c-fg); --sb: var(--l-bg); --sb-fg: var(--l-fg); font-size: 8.5px; letter-spacing: -.03em; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cell button.has-leave { --sa: var(--c-dbg); --sa-fg: var(--c-dfg); --sb: var(--l-dbg); --sb-fg: var(--l-dfg); }
+}
+:root[data-theme="dark"] .cell button.has-leave { --sa: var(--c-dbg); --sa-fg: var(--c-dfg); --sb: var(--l-dbg); --sb-fg: var(--l-dfg); }
+#cal .cell button.code.has-leave {
+  background: linear-gradient(to bottom right, var(--sa) calc(50% - .75px), var(--surface-1) calc(50% - .75px) calc(50% + .75px), var(--sb) calc(50% + .75px));
+}
+.cell button.has-leave .split-a, .cell button.has-leave .split-b { position: absolute; line-height: 1; font-weight: 700; }
+.cell button.has-leave .split-a { left: 14%; top: 13%; color: var(--sa-fg); }
+.cell button.has-leave .split-b { right: 14%; bottom: 13%; color: var(--sb-fg); }
+.cell button.has-leave .mark { right: 3px; bottom: auto; top: 3px; color: var(--sa-fg); }   /* times logged: in the free corner */
 #logCard.weekend :is(.chip, .punch, .tiny, input):disabled { opacity: .45; cursor: not-allowed; }
 /* A weekend on its own: just its W, nothing to try and be refused */
 #logCard.locked :is(.logcol.hours, .comment-field) { display: none; }
@@ -725,13 +738,14 @@ td.stat.est { font-style: italic; }
    own Year tab, so none of this reaches it. */
 @media (min-width: 701px) {
   .wrap, .top-in { max-width: 1840px; }
+  .wrap { padding-bottom: 24px; }
   #cal { --cell: 24px; border-spacing: clamp(2px, calc(var(--cell) * .09), 3px); }
   table.cal th.num { width: var(--cell); min-width: var(--cell); font-size: clamp(11px, calc(var(--cell) * .38), 13.5px); }
   .cell button {
     width: var(--cell); height: var(--cell);
     font-size: clamp(9.5px, calc(var(--cell) * .4), 14px); border-radius: clamp(5px, calc(var(--cell) * .22), 8px);
   }
-  .cell button.has-leave { font-size: clamp(8px, calc(var(--cell) * .3), 11px); }
+  .cell button.has-leave { font-size: clamp(8.5px, calc(var(--cell) * .33), 12px); }
   .cell button.today::after { inset: -3px; border-radius: clamp(7px, calc(var(--cell) * .26), 10px); }
   .cell button .mark { width: clamp(4px, calc(var(--cell) * .14), 5px); height: clamp(4px, calc(var(--cell) * .14), 5px); right: 3px; bottom: 3px; }
   .cell button .cmt { border-top-width: clamp(5px, calc(var(--cell) * .2), 7px); border-right-width: clamp(5px, calc(var(--cell) * .2), 7px); }
@@ -760,7 +774,10 @@ table.cal tr.current td.stat { color: var(--text-1); font-weight: 620; }
 /* Wide screens: the log card and the totals share the top row, so the grid
    starts higher up the page. */
 @media (min-width: 1600px) {
-  .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: stretch; }
+  /* spare height goes under the punch buttons, not between the date and the times */
+  .logrow { grid-template-rows: auto 1fr; padding: 16px 18px; }
+  .logcol.when .dayline { margin-bottom: 0; }
   .wrap > * { grid-column: 1 / -1; }
   .wrap > #logCard { grid-column: 1; }
   .wrap > #tilesCard { grid-column: 2; display: flex; flex-direction: column; }
