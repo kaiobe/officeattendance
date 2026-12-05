@@ -122,9 +122,14 @@ export function renderGrid(onPick) {
   head += HOUR_COLS.map((c, i) => `<th class="stat${i === 0 ? ' sep' : ''}">${c}</th>`).join('');
   head += '</tr></thead>';
 
+  // Finished months are quieter and the current one is highlighted (CSS: tr.past,
+  // tr.current), as on the phone's Year tab.
+  const currentMonth = S.today.slice(0, 7);
   let body = '<tbody>';
   for (const m of S.summary.months) {
-    body += `<tr><td class="mth">${m.name.slice(0, 3)} ${String(m.year).slice(2)}</td>`;
+    const month = `${m.year}-${pad(m.month)}`;
+    const when = month < currentMonth ? ' class="past"' : month === currentMonth ? ' class="current" aria-current="date"' : '';
+    body += `<tr${when}><td class="mth">${m.name.slice(0, 3)} ${String(m.year).slice(2)}</td>`;
     for (let d = 1; d <= 31; d++) body += dayCell(m, d);
     body += dayStatCells(m) + hourStatCells(m, all) + '</tr>';
   }

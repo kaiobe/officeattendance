@@ -263,7 +263,10 @@ hours in case it was a slip.
 A page left open overnight catches up by itself: when it comes back into view it checks
 the date with the server, so *In now* the next morning lands on the right day.
 
-**Grid** — the whole financial year, one row per month. Click any cell to load it into the
+**Grid** — the whole financial year, one row per month. The current month has a soft
+blue band with a blue edge and bold figures; finished months are greyed back, with their
+red and green softened.
+Click any cell to load it into the
 log panel. **Shift-click** a second cell to select a range, then tap a code to apply it.
 That's how you block out a fortnight of long service leave in two clicks. From the
 keyboard, **Shift+← →** extends a day at a time. **Shift+↓** runs to the end of the work

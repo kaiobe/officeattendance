@@ -10,6 +10,20 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.2.2 - 2026-12-05
+
+- **Desktop grid: the current month is highlighted.** Its row has a soft blue band with
+  a blue left edge, a bold month name and bold figures, matching the phone's Year tab.
+  It follows today's date, so it moves on by itself at the start of each month. Phone
+  unchanged.
+
+## 2.2.1 - 2026-12-05
+
+- **Desktop grid: finished months are greyed back.** Their day cells are faded and their
+  figures softer, with the red and green kept but muted, so the current month and the
+  months ahead stand out. A cell comes back to full strength on hover, keyboard focus or
+  when selected. The phone's Year tab already does this and is unchanged.
+
 ## 2.2.0 - 2026-12-05
 
 - **Desktop: a bigger year grid.** The page now uses the width of a 1080p screen (up

@@ -740,6 +740,23 @@ td.stat.est { font-style: italic; }
   table.cal th.stat { font-size: clamp(10.5px, calc(var(--cell) * .32), 12px); padding-left: clamp(5px, calc(var(--cell) * .3), 12px); }
   table.cal th.grp { font-size: clamp(11px, calc(var(--cell) * .32), 12px); }
 }
+/* Finished months: greyed back so the current month and the ones ahead stand out.
+   The red and green stay, softer. A cell comes back to full strength on hover,
+   focus or when it's selected. */
+table.cal tr.past .cell button:not(.void) { opacity: .55; filter: saturate(.6); transition: opacity .12s, filter .12s; }
+table.cal tr.past .cell button:is(:hover, :focus-visible, .sel) { opacity: 1; filter: none; }
+table.cal tr.past td.mth, table.cal tr.past td.stat { color: var(--text-3); }
+table.cal tr.past td.stat .num.pos { color: color-mix(in srgb, var(--good-text) 60%, var(--text-3)); }
+table.cal tr.past td.stat :is(.num.neg, .pct-low, .pct-low .unit) { color: color-mix(in srgb, var(--critical) 60%, var(--text-3)); }
+table.cal tr.past td.stat.flag::after, table.cal tr.past td.stat .flag::after { opacity: .6; }
+
+/* The current month: a soft blue band with a blue edge and bold figures, as on the
+   phone. The cells' shadows fill the gaps between them so the band is solid. */
+table.cal tr.current td { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft); }
+table.cal tr.current td.mth { color: var(--text-1); font-weight: 750; border-radius: 8px 0 0 8px; box-shadow: inset 3px 0 var(--accent), 0 0 0 2px var(--accent-soft); padding-left: 9px; }
+table.cal tr.current td:last-child { border-radius: 0 8px 8px 0; }
+table.cal tr.current td.stat { color: var(--text-1); font-weight: 620; }
+
 /* Wide screens: the log card and the totals share the top row, so the grid
    starts higher up the page. */
 @media (min-width: 1600px) {
