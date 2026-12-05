@@ -139,6 +139,47 @@ export function renderGrid(onPick) {
     b.onclick = (e) => onPick(b.dataset.date, e.shiftKey, e.ctrlKey || e.metaKey);
   });
   if (focused) $('cal').querySelector(`button[data-date="${focused}"]`)?.focus({ preventScroll: true });
+  fitGrid();
+}
+
+/**
+ * Size the day cells to fill the card: the largest --cell (in half pixels,
+ * 20-38px) at which the whole table fits. Only the 31 day columns are meant to
+ * grow, but the text scales with them, so it measures and corrects rather than
+ * working it out once. Below the smallest size it leaves the sideways scroll.
+ * Hidden (the phone's Year tab), it does nothing.
+ */
+const CELL_MIN = 20, CELL_MAX = 38;
+export function fitGrid() {
+  const cal = $('cal');
+  const box = cal.parentElement;
+  const cs = getComputedStyle(box);
+  const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  if (avail <= 0 || !cal.offsetWidth) return;
+  const clamp = (n) => Math.max(CELL_MIN, Math.min(CELL_MAX, Math.floor(n * 2) / 2));
+  const set = (n) => cal.style.setProperty('--cell', `${n}px`);
+  let cell = parseFloat(cal.style.getPropertyValue('--cell')) || 24;
+  for (let i = 0; i < 4; i++) {
+    const next = clamp(cell + (avail - cal.offsetWidth) / 31);
+    if (next === cell) break;
+    cell = next;
+    set(cell);
+  }
+  while (cal.offsetWidth > avail && cell > CELL_MIN) set(cell -= 0.5);
+}
+
+/** Refit as the card changes width: the window resizing, or the layout shifting around it. */
+let watching = false;
+export function watchGridWidth() {
+  if (watching || typeof ResizeObserver === 'undefined') return;
+  watching = true;
+  let width = 0;
+  new ResizeObserver(([e]) => {
+    const w = Math.round(e.contentRect.width);
+    if (w === width) return;
+    width = w;
+    fitGrid();
+  }).observe($('cal').parentElement);
 }
 
 export function renderLegend() {

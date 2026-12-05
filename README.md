@@ -303,14 +303,17 @@ up. The **Standard day** setting is typed the same way: `8:45`, `8h 45m`, `845` 
 old `8.75` all mean 8 hours 45 minutes. The CSV export keeps decimal hours, which is
 what a spreadsheet needs to add them up.
 
-The grid fits the page at 1280px and wider. Under *Days* it shows Work, Office and the
+The grid fills its card: the day cells grow with the window (20px on a 1280px laptop up
+to about 38px on a 1080p screen) and its text grows with them. From 1600px wide the log
+card and the totals share the top row, so the grid starts higher up. Below about 1250px
+the grid scrolls sideways with the month column pinned. Under *Days* it shows Work, Office and the
 office **%**. Under *Hours* it shows Office, **H%** and
 **Gap**. Like the day columns, they count everything entered, hours planned ahead
 included. A planned office day with no times counts as a standard day less partial leave, and totals that
 include one are in *italics*. An amber dot means some past office days have no times;
 hover for how many. **All hour columns** adds the workbook's Avail and Req, plus Avg and
-**Timed** (how many office days so far have times, "8 / 9"). The grid then scrolls inside
-its card, and the choice is kept for this browser.
+**Timed** (how many office days so far have times, "8 / 9"). The cells shrink to make
+room for them, and the choice is kept for this browser.
 
 **The cards** all share one layout: a label, one number, one line of figures and a bar.
 Office days shows the percentage with the days ahead or short beside it. Office hours

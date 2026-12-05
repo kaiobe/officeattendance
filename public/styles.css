@@ -485,21 +485,13 @@ a { color: var(--accent); }
 .cell button.we { font-weight: 500; }   /* weekends say W, quietly */
 td.stat.patchy, td.stat.patchy span { color: var(--warning); font-weight: 560; }
 
-/* Fit the year on a laptop: smaller day cells and tighter columns below the
-   width where the full-size grid fits. Under 1200px it scrolls sideways,
-   with the month column pinned. */
+/* Tighter columns on a laptop. The day cells size themselves (see the desktop
+   section at the end): when even the smallest won't fit, the grid scrolls
+   sideways with the month column pinned. */
 @media (max-width: 1399px) {
   .gridscroll { padding: 6px 12px 18px; }
-  table.cal th.num { min-width: 22px; }
-  .cell button { width: 22px; height: 22px; font-size: 10px; }
-  table.cal th.stat, table.cal td.stat { padding-left: 5px; font-size: 12px; }
-  table.cal th.stat { font-size: 10.5px; }
   table.cal th.sep, table.cal td.sep { padding-left: 7px; }
   table.cal th.endgroup, table.cal td.endgroup { padding-right: 7px; }
-}
-@media (max-width: 1199px) {
-  table.cal th.num { min-width: 20px; }
-  .cell button { width: 20px; height: 20px; font-size: 9.5px; border-radius: 5px; }
 }
 
 /* ---------- log card layout ---------- */
@@ -725,3 +717,47 @@ td.stat.est { font-style: italic; }
 .passkey-use button { width: 100%; min-height: 46px; }
 .or { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 12px; color: var(--text-2); }
 .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+
+/* ---------- desktop ---------- */
+/* The page uses the width of a 1080p screen, and the year grid fills its card.
+   --cell is the day-cell size: fitGrid() in js/grid.js sets it to the largest
+   that fits (20-38px), and the grid's text scales with it. The phone has its
+   own Year tab, so none of this reaches it. */
+@media (min-width: 701px) {
+  .wrap, .top-in { max-width: 1840px; }
+  #cal { --cell: 24px; border-spacing: clamp(2px, calc(var(--cell) * .09), 3px); }
+  table.cal th.num { width: var(--cell); min-width: var(--cell); font-size: clamp(11px, calc(var(--cell) * .38), 13.5px); }
+  .cell button {
+    width: var(--cell); height: var(--cell);
+    font-size: clamp(9.5px, calc(var(--cell) * .4), 14px); border-radius: clamp(5px, calc(var(--cell) * .22), 8px);
+  }
+  .cell button.has-leave { font-size: clamp(8px, calc(var(--cell) * .3), 11px); }
+  .cell button.today::after { inset: -3px; border-radius: clamp(7px, calc(var(--cell) * .26), 10px); }
+  .cell button .mark { width: clamp(4px, calc(var(--cell) * .14), 5px); height: clamp(4px, calc(var(--cell) * .14), 5px); right: 3px; bottom: 3px; }
+  .cell button .cmt { border-top-width: clamp(5px, calc(var(--cell) * .2), 7px); border-right-width: clamp(5px, calc(var(--cell) * .2), 7px); }
+  table.cal th.mth, table.cal td.mth { font-size: clamp(12.5px, calc(var(--cell) * .42), 15px); padding-right: clamp(8px, calc(var(--cell) * .4), 14px); }
+  table.cal td.stat { font-size: clamp(12px, calc(var(--cell) * .42), 15px); padding-left: clamp(5px, calc(var(--cell) * .3), 12px); }
+  table.cal th.stat { font-size: clamp(10.5px, calc(var(--cell) * .32), 12px); padding-left: clamp(5px, calc(var(--cell) * .3), 12px); }
+  table.cal th.grp { font-size: clamp(11px, calc(var(--cell) * .32), 12px); }
+}
+/* Wide screens: the log card and the totals share the top row, so the grid
+   starts higher up the page. */
+@media (min-width: 1600px) {
+  .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; }
+  .wrap > * { grid-column: 1 / -1; }
+  .wrap > #logCard { grid-column: 1; }
+  .wrap > #tilesCard { grid-column: 2; display: flex; flex-direction: column; }
+  #tilesCard .tiles { flex: 1; }
+  #tilesCard .tile { justify-content: center; padding: 22px 26px; }
+  #tilesCard .stat-value { font-size: 40px; }
+  #tilesCard .tile.hero .stat-value { font-size: 52px; }
+  #tilesCard .stat-value .unit { font-size: 18px; }
+  #tilesCard .stat-label { font-size: 12px; }
+  #tilesCard .stat-sub { font-size: 14px; }
+  #tilesCard .stat-note { font-size: 13px; }
+  #tilesCard .meter { height: 10px; margin-top: 14px; }
+  .keytotals .kt .k { font-size: 13px; }
+  .keytotals .kt .v { font-size: 17px; }
+  .legend .item { font-size: 13px; padding: 5px 10px; }
+  .legend .sw { width: 16px; height: 16px; font-size: 8.5px; }
+}

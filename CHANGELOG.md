@@ -10,6 +10,18 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.2.0 - 2026-12-05
+
+- **Desktop: a bigger year grid.** The page now uses the width of a 1080p screen (up
+  to 1840px, from 1400px), and the year grid fills its card: day cells size themselves
+  to the window, from 20px up to about 38px, with the month names, figures and headings
+  scaling with them. At 1920px **All hour columns** now fits without scrolling. Below
+  about 1250px it scrolls sideways as before.
+- **Desktop: log card and totals side by side from 1600px wide,** so the grid starts
+  higher up the page. The totals' figures are larger to suit; the key totals and legend
+  under the grid are a size up.
+- The phone is unchanged.
+
 ## 2.1.1 - 2026-12-01
 
 - **Phone Year tab scroll position.** Opening Year places the current month near
