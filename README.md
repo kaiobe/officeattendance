@@ -13,7 +13,9 @@ plus one-tap logging, a full-year grid, and a database instead of a workbook.
 1. **Stacks → Add stack → Repository** (or Web editor, pasting `docker-compose.yml`).
 2. Set the published port if `8095` is already in use on the host.
 3. Deploy. First start creates the database and imports the FY27 data from the spreadsheet.
-4. Open `http://<host>:8095` — or reach it over Tailscale on the tailnet IP/MagicDNS name.
+4. Add a proxy host in Nginx Proxy Manager forwarding to `attendance` on port 8080, and open
+   it there. The published port is bound to `127.0.0.1`, so `http://<host>:8095` only answers
+   on the host itself (`curl localhost:8095`); see [Security](#security) to open it to the LAN.
 
 ### Command line
 
@@ -726,12 +728,14 @@ with the detail in the server log.
 
 There is no login in the app itself — it relies on the reverse proxy in front of it.
 
-- **The published ports skip the proxy.** `8095:8080` and `8096:8080` let anyone who can
-  reach the host on those ports read and change everything without the proxy's password.
-  That's fine on a home LAN, and it's what makes `http://linuxserver:8095` work. If the host
-  is ever reachable from outside, bind them to one interface
-  (`"192.168.1.x:8095:8080"`) or remove them — the proxy reaches the container over the
-  Docker network regardless.
+- **The published ports are bound to the host only.** `127.0.0.1:8095:8080` and
+  `127.0.0.1:8096:8080` answer on the host itself and nowhere else, because a published port
+  skips the proxy and its password. The proxy reaches the containers over the Docker
+  network regardless. To reach them from the LAN or Tailscale without the proxy again
+  (`http://linuxserver:8095`), bind to the host's LAN IP instead (`"192.168.1.x:8095:8080"`):
+  anyone who can reach that address can then read and change everything.
+- **Memory.** Each container is capped at 512 MB (`mem_limit`); the app idles well under
+  100 MB, so the cap only matters if something goes wrong.
 - **Changes must be JSON.** A browser can't send `application/json` to another site without
   a preflight this server never approves, so another page can't quietly post a form at the
   API using the login your browser has saved. Requests the browser marks cross-site are

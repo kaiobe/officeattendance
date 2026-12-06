@@ -21,8 +21,14 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    # Memory cap: the app idles well under 100 MB; this stops a fault taking the host with it.
+    mem_limit: 512m
     ports:
-      - "${HOST_PORT:-8095}:8080"    # direct LAN access; safe to remove once it's behind the proxy
+      # This host only. Nginx Proxy Manager reaches the container over the
+      # nginxproxymanager network, so office.kaiobe.xyz doesn't use this port at
+      # all; it's here for `curl localhost:8095` on the host. Change 127.0.0.1 to
+      # the host's LAN IP to open it to the LAN again.
+      - "127.0.0.1:${HOST_PORT:-8095}:8080"
 
     environment:
       TZ: Australia/Melbourne

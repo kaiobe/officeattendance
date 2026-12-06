@@ -5,8 +5,9 @@
 #     docker-compose.test.yml
 # and leave the environment variables empty.
 #
-# Reachable on http://<host>:8096, with a database entirely its own: it seeds a
-# fresh copy from the FY27 spreadsheet and cannot touch your real data.
+# Reached through its proxy host, with a database entirely its own: it seeds a
+# fresh copy from the FY27 spreadsheet and cannot touch your real data. Port 8096
+# is bound to this host only (curl localhost:8096).
 
 services:
   attendance-test:
@@ -21,8 +22,9 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    mem_limit: 512m                  # it idles well under 100 MB
     ports:
-      - "8096:8080"
+      - "127.0.0.1:8096:8080"          # this host only; the proxy uses the Docker network
     environment:
       TZ: Australia/Melbourne
       TZ_NAME: Australia/Melbourne

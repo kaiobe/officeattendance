@@ -10,6 +10,15 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.3.2 - 2026-12-07
+
+- **Docker: published ports bound to the host only, and a memory cap.** Production now
+  publishes `127.0.0.1:${HOST_PORT:-8095}:8080` and the test stack `127.0.0.1:8096:8080`,
+  so the app can no longer be reached around Nginx Proxy Manager from the LAN or
+  Tailscale. The proxy reaches the containers over the Docker network, so
+  office.kaiobe.xyz and anz.kaiobe.xyz are unaffected. Both containers get
+  `mem_limit: 512m`. README updated: deploy steps and the security notes.
+
 ## 2.3.1 - 2026-12-05
 
 - **Desktop grid: today is bright yellow.** Today's cell has a solid yellow ring with a
