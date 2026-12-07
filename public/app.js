@@ -11,6 +11,6 @@
  */
 import { boot } from './js/main.js';
 
-const APP_VERSION = '2.3.2';
+const APP_VERSION = '2.4.0';
 
 boot(APP_VERSION);

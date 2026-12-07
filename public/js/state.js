@@ -9,7 +9,7 @@ import { fyOfDate, fyStart } from '../lib/dates.js';
 export const S = {
   fy: null, today: '', tz: '', todayInFy: false, settings: {}, codes: [], codeMap: {}, days: {}, summary: null,
   unconfirmed: [], lastFy: null, fys: [], version: null, build: null,
-  sel: null, anchor: null, range: [], period: 'mtd', monthIdx: null,
+  sel: null, anchor: null, range: [], period: 'mtd', monthIdx: null, quarterIdx: null,
 };
 
 const listeners = new Set();
@@ -99,7 +99,10 @@ function applyState(data, n) {
     S.anchor = S.sel;
     S.range = [];
   }
-  if (yearChanged) S.monthIdx = null;
+  if (yearChanged) {
+    S.monthIdx = null;
+    S.quarterIdx = null;
+  }
   return true;
 }
 

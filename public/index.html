@@ -120,9 +120,12 @@
         <button id="periodFull" aria-pressed="false"><span class="lbl-long">Full year</span><span class="lbl-short">Year</span></button>
         <button id="periodMtd" aria-pressed="true"><span class="lbl-long">Month to date</span><span class="lbl-short">MTD</span></button>
         <button id="periodMonth" aria-pressed="false">Month</button>
+        <button id="periodQuarter" aria-pressed="false">Quarter</button>
       </div>
       <label class="sr" for="monthSel">Month</label>
       <select class="ghost" id="monthSel" hidden></select>
+      <label class="sr" for="quarterSel">Financial quarter</label>
+      <select class="ghost" id="quarterSel" hidden></select>
     </div>
     <div class="tiles" id="tiles"></div>
   </section>
@@ -185,7 +188,7 @@
           <span class="set-in"><input type="text" class="dur" id="setStd" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="9" size="6" placeholder="h:mm"></span>
         </div>
         <div class="set-row">
-          <label for="setReq">Office requirement</label>
+          <label for="setReq">Office target before April 2027</label>
           <span class="set-in"><input type="number" id="setReq" step="1" min="0" max="100" inputmode="numeric"><span class="unit">%</span></span>
         </div>
         <div class="set-row">
@@ -274,7 +277,7 @@
         <span class="set-in"><input type="text" class="dur" id="wStd" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="9" size="6" placeholder="h:mm"></span>
       </div>
       <div class="set-row">
-        <label for="wReq">Office target</label>
+        <label for="wReq">Office target before April 2027</label>
         <span class="set-in"><input type="number" id="wReq" step="1" min="0" max="100" inputmode="numeric"><span class="unit">%</span></span>
       </div>
       <div class="set-row hours-row">

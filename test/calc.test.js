@@ -25,7 +25,8 @@ test('FY27 totals: 139 work days, 71 office, 51.1%, 76 office hours, 1,494.25 av
   assert.equal(total.workDays, 139);
   assert.equal(total.officeDays, 71);
   assert.equal(total.pctDays.toFixed(3), '0.511');
-  assert.equal(total.gapDays, -1.5);
+  assert.equal(total.reqDays, 74.5, '89 days at 50% and 50 days at 60%');
+  assert.equal(total.gapDays, 3.5);
   assert.equal(total.officeHrs, 76);
   assert.equal(total.availableHrs, 1494.25);
 });
@@ -171,4 +172,47 @@ test('future years have no month-to-date attendance; planned times do not enter 
   assert.equal(summary.total.pastAvgHrsPerOfficeDay, null);
   assert.equal(summary.ytd.workDays, 0);
   assert.ok(summary.months[0].plannedOfficeHrs > 0);
+});
+
+test('the April target applies by date and weights FY days and hours separately', () => {
+  const days = {
+    '2027-03-31': { code: 'O', in: '08:00', out: '16:00' },
+    '2027-04-01': { code: 'H', leaveCode: 'L', leaveMinutes: 120 },
+    '2027-04-02': { code: 'PH' },
+    '2027-04-05': { code: 'O' },
+  };
+  const s = buildSummary(27, days, { ...settings, stdDayHours: 8 }, '2027-04-01');
+  assert.equal(s.months[5].reqDays, 0.5);
+  assert.equal(s.months[6].reqDays, 1.2);
+  assert.equal(s.total.reqDays, 1.7);
+  assert.equal(s.total.requiredOfficeDays, 2);
+  assert.equal(s.total.reqHrs, 12.4);
+  assert.equal(s.total.pastReqHrs, 7.6);
+  assert.equal(s.total.projReqHrs, 12.4);
+  assert.equal(s.total.projOfficeHrs, 16);
+  assert.equal(s.mtd.reqHrs, 3.6);
+});
+
+test('quarters follow the October financial year and separate results from plans', () => {
+  const days = {
+    '2026-10-01': { code: 'H' },
+    '2027-03-31': { code: 'H' },
+    '2027-04-01': { code: 'O', in: '08:00', out: '16:00' },
+    '2027-06-30': { code: 'H' },
+    '2027-07-01': { code: 'O' },
+  };
+  const s = buildSummary(27, days, { ...settings, officeReqPct: 0.45, stdDayHours: 8 }, '2027-04-01');
+  assert.deepEqual(s.quarters.map(({ firstDate, lastDate }) => [firstDate, lastDate]), [
+    ['2026-10-01', '2026-12-31'],
+    ['2027-01-01', '2027-03-31'],
+    ['2027-04-01', '2027-06-30'],
+    ['2027-07-01', '2027-09-30'],
+  ]);
+  assert.equal(s.quarters[1].toDate.reqDays, 0.45);
+  assert.equal(s.quarters[2].toDate.workDays, 1);
+  assert.equal(s.quarters[2].toDate.pctDays, 1);
+  assert.equal(s.quarters[2].plan.workDays, 2);
+  assert.equal(s.quarters[2].plan.pctDays, 0.5);
+  assert.equal(s.quarters[2].plan.reqHrs, 9.6);
+  assert.equal(s.quarters[3].toDate, null);
 });

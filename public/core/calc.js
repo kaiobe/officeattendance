@@ -2,6 +2,16 @@ import { CODE_MAP } from './codes.js';
 import { MONTH_NAMES, daysInMonth, iso, fyMonths, minutesBetween, isTime } from '../lib/dates.js';
 import { PARTIAL_LEAVE_CODES, leaveMinutesOf } from './leave.js';
 
+export const TARGET_CHANGE_DATE = '2027-04-01';
+const NEW_TARGET = 0.60;
+
+export function officeTargetForDate(date, settings) {
+  return date >= TARGET_CHANGE_DATE ? NEW_TARGET : settings.officeReqPct;
+}
+
+const weightedTarget = (total, afterCutover, previousTarget) =>
+  (total - afterCutover) * previousTarget + afterCutover * NEW_TARGET;
+
 const round2 = (n) => Math.round(n * 100) / 100;
 
 /**
@@ -10,10 +20,10 @@ const round2 = (n) => Math.round(n * 100) / 100;
  * The monthly row (drives the requirement):
  *   WORK DAYS = days coded O or H — working sick is excluded, as in the row formula
  *   OFFICE DAYS = days coded O
- *   REQ DAYS = WORK DAYS * officeReqPct
+ *   REQ DAYS = WORK DAYS * the office target for each date
  *   GAP = REQ - OFFICE   (positive = short of requirement)
  *   AVAILABLE HRS = WORK DAYS * stdDayHours - partial leave hours
- *   REQ HRS = AVAILABLE HRS * officeReqPct
+ *   REQ HRS = AVAILABLE HRS * the office target for each date
  *   OFFICE HRS = sum of (OUT - IN) on office days
  *
  * The key totals (a separate count, as in the workbook's key panel):
@@ -31,6 +41,7 @@ export function summarise(dates, days, settings, todayStr = null) {
   // entered times are the plan; missing times use the standard day less leave.
   let plannedOfficeMins = 0, plannedUntimed = 0, plannedEstimatedMins = 0;
   let availableMins = 0, pastAvailableMins = 0, partialLeaveMins = 0, pastPartialLeaveMins = 0;
+  let newWorkDays = 0, newAvailableMins = 0, pastNewAvailableMins = 0;
   const partialLeaveMinutesByCode = Object.fromEntries([...PARTIAL_LEAVE_CODES].map((code) => [code, 0]));
   let futureWorkDays = 0;
   let daysWorked = 0, totalWorkDays = 0;
@@ -49,6 +60,11 @@ export function summarise(dates, days, settings, todayStr = null) {
     if (def.workDay) {
       workDays++;
       availableMins += eligibleMins;
+      if (date >= TARGET_CHANGE_DATE) {
+        newWorkDays++;
+        newAvailableMins += eligibleMins;
+        if (soFar) pastNewAvailableMins += eligibleMins;
+      }
       partialLeaveMins += leaveMins;
       if (leaveMins) partialLeaveMinutesByCode[rec.leaveCode] += leaveMins;
       if (soFar) { pastWorkDays++; pastAvailableMins += eligibleMins; pastPartialLeaveMins += leaveMins; }
@@ -66,10 +82,20 @@ export function summarise(dates, days, settings, todayStr = null) {
   }
   const officeHrs = officeMins / 60;
   const availableHrs = availableMins / 60;
-  const reqDays = workDays * settings.officeReqPct;
-  const reqHrs = availableHrs * settings.officeReqPct;
+  const reqDays = weightedTarget(workDays, newWorkDays, settings.officeReqPct);
+  const reqMins = weightedTarget(availableMins, newAvailableMins, settings.officeReqPct);
+  const pastReqMins = weightedTarget(pastAvailableMins, pastNewAvailableMins, settings.officeReqPct);
+  const reqHrs = reqMins / 60;
+  const pastReqHrs = pastReqMins / 60;
+  const periodTarget = officeTargetForDate(dates[0], settings);
+  const dayTargetPct = workDays ? reqDays / workDays : periodTarget;
+  const hourTargetPct = availableMins ? reqMins / availableMins : periodTarget;
+  const pastHourTargetPct = pastAvailableMins ? pastReqMins / pastAvailableMins : periodTarget;
   return {
     byCode,
+    dayTargetPct,
+    hourTargetPct,
+    pastHourTargetPct,
     workDays,
     daysWorked,
     totalWorkDays,
@@ -101,21 +127,21 @@ export function summarise(dates, days, settings, todayStr = null) {
     pastAvgHrsPerOfficeDay: pastTimedOfficeDays ? round2(pastOfficeMins / 60 / pastTimedOfficeDays) : null,
     pastPartialLeaveHrs: round2(pastPartialLeaveMins / 60),
     pastAvailableHrs: round2(pastAvailableMins / 60),
-    pastReqHrs: round2(pastAvailableMins / 60 * settings.officeReqPct),
-    pastGapHrs: round2(pastAvailableMins / 60 * settings.officeReqPct - pastOfficeMins / 60),
+    pastReqHrs: round2(pastReqHrs),
+    pastGapHrs: round2(pastReqHrs - pastOfficeMins / 60),
     pastPctHrs: pastAvailableMins ? pastOfficeMins / pastAvailableMins : null,
     // With plans: everything entered for the period - hours done, plus the
     // hours planned on days still to come - against the target for all its
     // work days. What a month will come to if the plan holds.
-    ...withPlans(pastOfficeMins, plannedOfficeMins, plannedUntimed, plannedEstimatedMins, availableHrs, settings),
+    ...withPlans(pastOfficeMins, plannedOfficeMins, plannedUntimed, plannedEstimatedMins, availableHrs, hourTargetPct),
     plannedWorkDays: workDays - pastWorkDays,
   };
 }
 
-function withPlans(pastMins, plannedMins, plannedUntimed, estimatedMins, available, settings) {
+function withPlans(pastMins, plannedMins, plannedUntimed, estimatedMins, available, targetPct) {
   const estimated = estimatedMins / 60;
   const projOfficeHrs = pastMins / 60 + plannedMins / 60 + estimated;
-  const req = available * settings.officeReqPct;
+  const req = available * targetPct;
   return {
     plannedOfficeHrs: round2(plannedMins / 60 + estimated),
     plannedUntimedOfficeDays: plannedUntimed,
@@ -126,7 +152,7 @@ function withPlans(pastMins, plannedMins, plannedUntimed, estimatedMins, availab
   };
 }
 
-/** Full financial-year rollup: per month, plus year to date and full year. */
+/** Financial-year rollup by month and quarter, plus year to date and full year. */
 export function buildSummary(fy, days, settings, todayStr) {
   const months = fyMonths(fy).map(({ year, month }) => {
     const n = daysInMonth(year, month);
@@ -156,7 +182,22 @@ export function buildSummary(fy, days, settings, todayStr) {
     ...summarise(mtdDates, days, settings, todayStr),
   };
 
+  const quarters = Array.from({ length: 4 }, (_, i) => {
+    const dates = months.slice(i * 3, i * 3 + 3).flatMap((m) => m.dates);
+    const firstDate = dates[0];
+    const lastDate = dates.at(-1);
+    const datesToDate = dates.filter((date) => date <= todayStr);
+    return {
+      number: i + 1,
+      firstDate,
+      lastDate,
+      toDate: datesToDate.length ? summarise(datesToDate, days, settings, todayStr) : null,
+      plan: summarise(dates, days, settings, todayStr),
+    };
+  });
+
   return {
+    quarters,
     months: months.map(({ dates, ...rest }) => rest),
     total: summarise(all, days, settings, todayStr),
     ytd: summarise(ytdDates, days, settings, todayStr),

@@ -143,8 +143,8 @@ export function renderMonth() {
   // Office days, and office hours for the whole month with plans included:
   // hours done plus the times entered on days still to come, with where it
   // stands today in the note. A month already over is just what happened.
-  const req = S.settings.officeReqPct, std = S.settings.stdDayHours;
-  $('mStats').innerHTML = daysStat(m, req, { label: 'Days' }) + hoursStat(m, req, std, { plans: true, label: 'Hours' });
+  const std = S.settings.stdDayHours;
+  $('mStats').innerHTML = daysStat(m, { label: 'Days' }) + hoursStat(m, std, { plans: true, label: 'Hours' });
   renderSheet();
 }
 

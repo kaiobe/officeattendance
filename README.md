@@ -597,30 +597,36 @@ Each code has a light colour pair (the workbook's fills) and a dark one, in
 
 ## The maths
 
-Each month must meet **both** the days target and the hours target independently.
-Both use Office + Home days. Year totals are an overview: a surplus in one month
-does not satisfy another month's shortfall.
+The tracker measures **office days and office hours** independently. Both use
+Office + Home days. The configured target applies through 31 March 2027 (50% by
+default). From 1 April 2027, the target is 60% of eligible days and hours.
 
-**The monthly row** — this is what the office requirement is measured against:
+Choose **Quarter** above the summary tiles to see quarter-to-date results and a
+quarter-end projection based on the days entered so far. The financial year runs
+October–September (Q1 Oct–Dec, Q2 Jan–Mar, Q3 Apr–Jun, Q4 Jul–Sep). A surplus in one
+month can offset a shortfall in another within the same quarter. The tracker adds
+the underlying day and hour totals across the quarter. For financial-year totals
+that span the April 2027 change, it applies the relevant rate to each date.
+
+**The monthly row** shows the same calculations for one month:
 
 ```
 WORK DAYS      = days coded O or H        (working sick excluded, as in the row formula)
 OFFICE DAYS    = days coded O
 % DAYS         = OFFICE DAYS / WORK DAYS
-REQ DAYS       = WORK DAYS × office requirement (50%)
+REQ DAYS       = WORK DAYS × office requirement
 WHOLE DAY TARGET = ceil(REQ DAYS)
 GAP            = REQ DAYS − OFFICE DAYS      (positive = short)
 
 OFFICE HRS     = Σ (OUT − IN) on office days
 AVAILABLE HRS  = WORK DAYS × standard day (10.75 h) − partial leave hours
-REQ HRS        = AVAILABLE HRS × office requirement (50%)
+REQ HRS        = AVAILABLE HRS × office requirement
 % HRS          = OFFICE HRS / AVAILABLE HRS
 ```
 
-For example, 20 work days at 8 standard hours with no partial leave require at least **10 office days
-and 80 office hours**. Ten 6-hour office days meet the days rule but leave a
-20-hour shortfall. Standard day length is configurable; it is not inferred from
-the average length of office visits.
+At 60%, 20 work days at 8 standard hours with no partial leave require at least
+**12 office days and 96 office hours**. Twelve 6-hour office days meet the days
+target and leave a 24-hour shortfall. Set your standard day length in Settings.
 
 Only days actually coded Office or Home enter the denominator. Fill in all work
 days to obtain a complete monthly result. Full-day leave, holidays, weekends, non-working
@@ -647,8 +653,8 @@ So a working-sick day is a day you worked and shows in the key totals, but it do
 inflate the denominator of the office percentage. That's the workbook's behaviour and
 the app reproduces it.
 
-Standard day, office requirement %, non-working weekday and default in/out times are all
-editable in **Settings**.
+Standard day, the office target before April 2027, non-working weekday and default
+in/out times are all editable in **Settings**.
 
 ### Partial sick, parental or annual leave
 

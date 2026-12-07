@@ -10,6 +10,11 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.4.0 - 2026-12-08
+
+- **Office target:** 60% for dates from 1 April 2027. Earlier dates retain the configured target.
+- **Quarterly summary:** Review office days and hours to date and see quarter-end projections based on entered days.
+
 ## 2.3.2 - 2026-12-07
 
 - **Docker: published ports bound to the host only, and a memory cap.** Production now

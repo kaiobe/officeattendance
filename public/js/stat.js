@@ -16,6 +16,7 @@
 import { esc, fmtDur, durHtml, minutes, fmtNum, pct, plural } from './format.js';
 
 const MINUS = '−';
+const targetLabel = (req) => `${Number(pct(req))}%`;
 
 /** A surplus as text and a class: +3.25 (pos), −11.63 (neg), 0 (zero). */
 export function signed(n, fmt = fmtNum) {
@@ -35,12 +36,13 @@ export const signedHtml = (n, fmt) => { const s = signed(n, fmt); return `<span 
 /** The bar: how far along, with the target marked. */
 export function bar(value, target, cls) {
   const w = Math.max(0, Math.min(1, value || 0)) * 100;
-  return `<div class="meter" title="Target ${Math.round(target * 100)}%"><div class="fill ${cls}" style="width:${w.toFixed(1)}%"></div>`
+  return `<div class="meter" title="Target ${targetLabel(target)}"><div class="fill ${cls}" style="width:${w.toFixed(1)}%"></div>`
     + `<div class="target" style="left:${(target * 100).toFixed(1)}%"></div></div>`;
 }
 
 /** Office days: the percentage, with the days ahead or short beside it. */
-export function daysStat(s, req, { label = 'Office days' } = {}) {
+export function daysStat(s, { label = 'Office days' } = {}) {
+  const req = s.dayTargetPct;
   if (!s.workDays) {
     return block({ label, value: '—', meter: bar(0, req, 'idle') });
   }
@@ -54,7 +56,7 @@ export function daysStat(s, req, { label = 'Office days' } = {}) {
   return block({
     label, title: why,
     value: `<span${belowTarget(s.pctDays, req) ? ' class="pct-low"' : ''}>${pct(s.pctDays)}<span class="unit">%</span></span>`,
-    chip: `<span class="chip-delta ${sg.cls}" title="Office days ahead (+) or short (−) of ${Math.round(req * 100)}%">${sg.text} d</span>`,
+    chip: `<span class="chip-delta ${sg.cls}" title="Office days ahead (+) or short (−) of ${targetLabel(req)}">${sg.text} d</span>`,
     sub: `${fmtNum(s.officeDays)} of ${fmtNum(s.workDays)} days`,
     meter: bar(s.pctDays, req, sg.cls === 'neg' ? 'critical' : 'good'),
   });
@@ -65,12 +67,13 @@ export function daysStat(s, req, { label = 'Office days' } = {}) {
  * With plans: everything entered, hours planned on days still to come
  * included - what the period comes to if the plan holds (calc.js, withPlans).
  */
-export function hoursStat(s, req, std, { plans = false, label = 'Office hours' } = {}) {
+export function hoursStat(s, std, { plans = false, label = 'Office hours' } = {}) {
+  const req = plans ? s.hourTargetPct : s.pastHourTargetPct;
   const work = plans ? s.workDays : s.pastWorkDays;
   const hasPlans = plans && s.plannedWorkDays > 0;
   const leave = plans ? s.partialLeaveHrs : s.pastPartialLeaveHrs;
   // The working is on hover; the card shows the figures and anything to act on.
-  const why = `Office hours ahead (+) or short (−) of ${Math.round(req * 100)}% × (${work} work ${plural(work, 'day')} × ${fmtDur(std)}${leave ? ` − ${fmtDur(leave)} partial leave` : ''})`
+  const why = `Office hours ahead (+) or short (−) of ${targetLabel(req)} × (${work} work ${plural(work, 'day')} × ${fmtDur(std)}${leave ? ` − ${fmtDur(leave)} partial leave` : ''})`
     + (hasPlans ? `, including ${fmtDur(s.plannedOfficeHrs)} planned` : ' to date')
     + (hasPlans && s.plannedUntimedOfficeDays ? `; ${s.plannedUntimedOfficeDays} planned ${plural(s.plannedUntimedOfficeDays, 'day')} without times use the standard day less any partial leave` : '');
   if (!work) return block({ label, value: '—', meter: bar(0, req, 'idle'), title: why });

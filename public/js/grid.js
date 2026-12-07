@@ -38,10 +38,9 @@ function hourCols(all) {
 }
 
 function dayStatCells(m) {
-  const req = S.settings.officeReqPct;
   return `<td class="stat">${m.workDays || '—'}</td>
     <td class="stat">${m.officeDays || '—'}</td>
-    <td class="stat endgroup">${pctHtml(m.pctDays, req)}</td>`;
+    <td class="stat endgroup">${pctHtml(m.pctDays, m.dayTargetPct)}</td>`;
 }
 
 /**
@@ -71,7 +70,7 @@ function hourStatCells(m, all) {
     ? `<td class="stat${flag}"${title}>${m.pastTimedOfficeDays} / ${m.pastOfficeDays}</td>`
     : dash;
   const office = `<td class="stat sep${m.plannedUntimedOfficeDays ? ' est' : ''}"${title}>${m.projOfficeHrs > 0 ? fmtClock(m.projOfficeHrs) : '—'}</td>`;
-  const hpct = has && m.projPctHrs != null ? `<td class="stat${flag}"${title}>${pctHtml(m.projPctHrs, S.settings.officeReqPct)}</td>` : dash;
+  const hpct = has && m.projPctHrs != null ? `<td class="stat${flag}"${title}>${pctHtml(m.projPctHrs, m.hourTargetPct)}</td>` : dash;
   const gap = has ? gapCell(hourGap(m), m.workDays, fmtClock, `${title}`).replace('<td class="stat"', `<td class="stat${flag}"`) : dash;
   if (!all) return office + hpct + gap;
   const avail = `<td class="stat" title="(Office + Home days) × standard day hours − partial leave hours">${has ? fmtClock(m.availableHrs) : '—'}</td>`;
@@ -253,7 +252,7 @@ export function renderKeyTotals() {
   $('keytotals').innerHTML = `
     <span class="kt" title="Office + Home + Working sick"><span class="k">Days worked</span><span class="v">${t.daysWorked}</span></span>
     <span class="kt" title="Every day that isn't a weekend, public holiday or non-working day, leave included"><span class="k">Work days</span><span class="v">${t.totalWorkDays}</span></span>
-    <span class="kt" title="Office + Home: the days the ${Math.round(S.settings.officeReqPct * 100)}% is measured on${t.workingSickDays ? ` (${t.workingSickDays} working sick not counted)` : ''}"><span class="k">Counted for target</span><span class="v">${t.workDays}</span></span>`;
+    <span class="kt" title="Office + Home: the days counted towards the attendance target${t.workingSickDays ? ` (${t.workingSickDays} working sick not counted)` : ''}"><span class="k">Counted for target</span><span class="v">${t.workDays}</span></span>`;
 }
 
 // Victoria sets the Friday before the AFL Grand Final each year once the AFL
@@ -294,7 +293,7 @@ function hourCells(m) {
   if (!m.workDays) return ['<span>—</span>', '<span>—</span>'];
   const flag = m.untimedPastOfficeDays ? ' class="flag"' : '';
   return [
-    `<span${flag}>${pctHtml(m.projPctHrs, S.settings.officeReqPct)}</span>`,
+    `<span${flag}>${pctHtml(m.projPctHrs, m.hourTargetPct)}</span>`,
     `<span${flag}>${signedHtml(-hourGap(m), fmtClock)}</span>`,
   ];
 }
@@ -305,7 +304,7 @@ export function renderYearList(onPickMonth) {
   const row = (m, label) => {
     const [hpct, hgap] = hourCells(m);
     return `<span class="m">${label}</span>
-      <span>${pctHtml(m.pctDays, S.settings.officeReqPct)}</span>
+      <span>${pctHtml(m.pctDays, m.dayTargetPct)}</span>
       <span>${m.workDays ? signedHtml(-m.gapDays) : '—'}</span>
       ${hpct}
       ${hgap}`;

@@ -4,6 +4,7 @@ import { $, longDate, shortDate, nowHHMM, fmtDur, fmtClock, parseHours, plural, 
 import { askConfirm, flash } from './dialogs.js';
 import { isTime } from './timefield.js';
 import { DAY_NAMES, weekdayOf, minutesBetween, isWeekend, fyOfDate } from '../lib/dates.js';
+import { officeTargetForDate } from '../core/calc.js';
 import { allowsPartialLeave, partialLeaveFor, leaveMinutesOf } from '../core/leave.js';
 
 /** Codes the calendar puts down by itself - not something you log. */
@@ -113,7 +114,7 @@ function updateLeaveImpact() {
   const valid = mins != null && mins > 0 && mins < std * 60;
   $('leaveImpact').hidden = !valid;
   $('leaveImpact').textContent = valid
-    ? `1 ${S.days[S.sel]?.code === 'H' ? 'Home' : 'Office'} day · ${fmtDur(std - mins / 60)} work hours · ${fmtDur((std - mins / 60) * S.settings.officeReqPct)} office target`
+    ? `1 ${S.days[S.sel]?.code === 'H' ? 'Home' : 'Office'} day · ${fmtDur(std - mins / 60)} work hours · ${fmtDur((std - mins / 60) * officeTargetForDate(S.sel, S.settings))} office target`
     : '';
 }
 
