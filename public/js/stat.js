@@ -43,12 +43,13 @@ export function bar(value, target, cls) {
 /** Office days: the percentage, with the days ahead or short beside it. */
 export function daysStat(s, { label = 'Office days' } = {}) {
   const req = s.dayTargetPct;
+  const note = `Target ${targetLabel(req)}`;
   if (!s.workDays) {
-    return block({ label, value: '—', meter: bar(0, req, 'idle') });
+    return block({ label, value: '—', note, meter: bar(0, req, 'idle') });
   }
   const surplus = -s.gapDays;
   const sg = signed(surplus);
-  // The why (target, working sick) is on hover; the card shows the figures.
+  // The workday rules and whole-day minimum are in the tooltip.
   const why = `${fmtNum(s.officeDays)} office of ${fmtNum(s.workDays)} work days (Office + Home); target ${fmtNum(s.requiredOfficeDays)}`
     + (s.partialLeaveMinutes ? '. Partial leave keeps the full Office/Home day count' : '')
     + (s.workingSickDays ? `. ${s.workingSickDays} working sick not counted` : '')
@@ -58,6 +59,7 @@ export function daysStat(s, { label = 'Office days' } = {}) {
     value: `<span${belowTarget(s.pctDays, req) ? ' class="pct-low"' : ''}>${pct(s.pctDays)}<span class="unit">%</span></span>`,
     chip: `<span class="chip-delta ${sg.cls}" title="Office days ahead (+) or short (−) of ${targetLabel(req)}">${sg.text} d</span>`,
     sub: `${fmtNum(s.officeDays)} of ${fmtNum(s.workDays)} days`,
+    note,
     meter: bar(s.pctDays, req, sg.cls === 'neg' ? 'critical' : 'good'),
   });
 }
