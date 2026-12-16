@@ -184,6 +184,44 @@ On by default, and nothing to sign up for:
 - Backups untouched for three years expire. Each is limited to 1 MB; a year of
   attendance is about 30 KB.
 
+### Google Drive backup
+
+The `colleagues` branch is intended for the standalone Cloudflare deployment.
+Keep the Docker stack on `main`. Point Cloudflare's production branch to
+`colleagues` when ready to publish, using the existing site address and the
+existing BACKUPS binding so browser data and Cloudflare restores stay available.
+
+To enable Google Drive on the standalone site:
+
+1. In a Google Cloud project, enable the Google Drive API, configure the OAuth
+   consent screen, and create a **Web application** OAuth client. Register the
+   exact HTTPS site origin plus `/drive/callback` as an authorised redirect URI.
+   Add pilot users as test users during testing. Google refresh tokens can expire
+   after seven days with an external OAuth app in Testing, so complete the
+   consent-screen publishing steps before a wider rollout.
+2. In the Cloudflare Worker's variables and secrets, set `DRIVE_ORIGIN` to the
+   exact HTTPS origin, with no trailing slash, and add `DRIVE_CLIENT_ID`,
+   `DRIVE_CLIENT_SECRET` and `DRIVE_COOKIE_KEY`. Store the client secret and the
+   cookie key as Worker secrets. Generate the cookie key from 32 random bytes,
+   encoded as unpadded base64url, for example with
+   `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`.
+   Keep that key stable across deploys. Rotating it signs users out of Drive.
+3. In **Settings › Backup**, connect Google Drive and turn on Drive backup.
+   Save the recovery code. Backup runs after edits and retries when the app is
+   online. A device creates its own encrypted file so another device's upload
+   cannot overwrite it. The existing Cloudflare backup can also be used.
+
+To restore, connect the same Google account, select **Restore from Drive**, and
+enter the backup's recovery code. The app selects the newest Drive file matching
+the code and asks before replacing this device's data. Disconnecting stops
+uploads on this browser and leaves existing files in Drive. To revoke the
+app's Google account grant, remove it in the Google Account's connections settings.
+
+Google Drive access uses the per-file `drive.file` scope. Attendance is encrypted
+before upload and the recovery code stays in the browser. The Worker holds the
+refresh credential in an encrypted, HTTPS-only cookie. Colleagues can see the
+encrypted file in My Drive. To open it in the app, use **Restore from Drive**.
+
 ### Passkeys
 
 A passkey can stand in for typing the recovery code. It's saved from the recovery code

@@ -3,6 +3,7 @@
  * shown once at setup, restoring from a code, and the status and controls in
  * Settings › Backup.
  */
+import { setupDrive } from './drive.js';
 import { createCloud, newCode, normaliseCode } from './cloud.js';
 import { createPasskeys, passkeysAvailable } from './passkey.js';
 import { $, esc } from '../js/format.js';
@@ -23,18 +24,25 @@ const day = (ts) => new Date(ts).toLocaleDateString('en-AU', { day: 'numeric', m
 
 export function setupCloud({ store, transport }) {
   let restoring = false;
+  const snapshot = async () => JSON.parse((await transport('GET', '/api/export.json')).body);
   const cloud = createCloud({
     store,
-    snapshot: async () => JSON.parse((await transport('GET', '/api/export.json')).body),
+    snapshot,
     onChange: render,
   });
   const passkeys = createPasskeys({ store, cloud, onChange: () => render() });
+  const drive = setupDrive({
+    store, snapshot, showCode, ago,
+    restore: async () => {
+      if (await restoreDialog({ confirmReplace: true, fromDrive: true })) await loadState(S.fy);
+    },
+  });
   let canPasskey = false;
   passkeysAvailable().then((v) => { canPasskey = v; render(); });
 
   /* ---------- the recovery code, shown once ---------- */
 
-  function showCode(code, { first = false } = {}) {
+  function showCode(code, { first = false, drive = false } = {}) {
     const dlg = $('codeDlg');
     $('codeText').textContent = code;
     $('codeShare').hidden = !navigator.share;
@@ -44,7 +52,7 @@ export function setupCloud({ store, transport }) {
     };
     $('codeShare').onclick = () => navigator.share({ title: 'Office Attendance recovery code', text: `Office Attendance recovery code: ${code}` }).catch(() => {});
     // The first time, offer a passkey as well.
-    $('codePasskeyBox').hidden = !(first && canPasskey);
+    $('codePasskeyBox').hidden = drive || !(first && canPasskey);
     $('codePasskey').hidden = false;
     $('codePasskeyMsg').textContent = '';
     $('codePasskeyMsg').className = 'dlg-err';
@@ -81,12 +89,13 @@ export function setupCloud({ store, transport }) {
    * Resolves true when something was restored. `file` is what "Use a backup
    * file instead" does.
    */
-  function restoreDialog({ confirmReplace = false, file = null } = {}) {
+  function restoreDialog({ confirmReplace = false, file = null, fromDrive = false } = {}) {
     const dlg = $('restoreDlg');
+    $('restoreTitle').textContent = fromDrive ? 'Restore from Google Drive' : 'Restore a backup';
     $('restoreErr').textContent = '';
     $('restoreCode').value = '';
     $('restoreFile').hidden = !file;
-    $('restorePasskeyBox').hidden = !canPasskey;
+    $('restorePasskeyBox').hidden = fromDrive || !canPasskey;
     return new Promise((resolve) => {
       const onCancel = () => { dlg.removeEventListener('cancel', onCancel); resolve(false); };
       dlg.addEventListener('cancel', onCancel);
@@ -99,20 +108,24 @@ export function setupCloud({ store, transport }) {
         $('restoreGo').disabled = $('restorePasskey').disabled = true;
         try {
           const { code, entry } = await getCode();
-          const got = await cloud.fetchBackup(code);
+          const got = await (fromDrive ? drive : cloud).fetchBackup(code);
           const n = Object.keys(got.data.days || {}).length;
           if (confirmReplace && !(await askConfirm({
             title: 'Replace this phone\'s data?',
-            body: `The backup holds ${n} days${got.updated ? `, saved ${ago(got.updated)}` : ''}. Everything on this phone is replaced by it, and this phone backs up to that code from now on.`,
+            body: `The backup holds ${n} days${got.updated ? `, saved ${ago(got.updated)}` : ''}. Everything on this phone is replaced by it.${fromDrive ? '' : ' This phone backs up to that code from now on.'}`,
             ok: 'Replace',
           }))) return;
           restoring = true;
           await transport('POST', '/api/import', { days: got.data.days, settings: got.data.settings, replace: true });
           restoring = false;
-          // Passkeys made for a different code don't unlock this one.
-          if (cloud.status().code && cloud.status().code !== got.code) passkeys.forgetAll();
-          cloud.adopt(got.code, { rev: got.rev, last: got.updated });
-          if (entry) passkeys.remember(entry);
+          if (fromDrive) {
+            drive.rememberCode(got.code);
+          } else {
+            // Passkeys made for a different code don't unlock this one.
+            if (cloud.status().code && cloud.status().code !== got.code) passkeys.forgetAll();
+            cloud.adopt(got.code, { rev: got.rev, last: got.updated });
+            if (entry) passkeys.remember(entry);
+          }
           store.setMeta('lastBackup', Date.now());
           flash(`Restored ${n} days`);
           finish(true);
@@ -218,6 +231,7 @@ export function setupCloud({ store, transport }) {
   /** Keep the backup going: after changes, when the signal comes back, and as the app goes to the background. */
   function start() {
     render();
+    void drive.start();
     cloud.flush();
     passkeys.renew();
     window.addEventListener('online', () => cloud.flush());
@@ -230,7 +244,11 @@ export function setupCloud({ store, transport }) {
   return {
     cloud,
     passkeys,
-    afterChange: () => { if (!restoring) cloud.schedule(); },
+    afterChange: () => {
+      if (restoring) return;
+      cloud.schedule();
+      drive.schedule();
+    },
     showCode,
     restoreDialog,
     start,

@@ -240,6 +240,16 @@
         <div class="set-backup" id="cloudActions"></div>
         <ul class="passkeys" id="cloudPasskeys" hidden></ul>
       </div>
+      <div class="cloud" id="driveBox" hidden>
+        <p class="cloud-status" id="driveStatus" role="status"></p>
+        <div class="set-backup">
+          <a class="ghost linkbtn" id="driveConnect" href="/drive/connect">Connect Google Drive</a>
+          <button class="ghost" id="driveEnable">Turn on Drive backup</button>
+          <button class="ghost" id="driveCode">Show Drive recovery code</button>
+          <button class="ghost" id="driveRestore">Restore from Drive</button>
+          <button class="ghost" id="driveDisconnect">Disconnect Drive</button>
+        </div>
+      </div>
       <div class="set-backup">
         <a class="ghost linkbtn" id="csvLink" download>Export CSV</a>
         <a class="ghost linkbtn" id="backupLink" href="/api/export.json" download>Back up</a>

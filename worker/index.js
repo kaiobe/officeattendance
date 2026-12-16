@@ -2,8 +2,8 @@
  * Cloud backup for the standalone version, on Cloudflare Workers.
  *
  * The static site is served straight from dist/ (wrangler.jsonc, "assets").
- * This Worker only answers /sync/<id>: it keeps one encrypted backup per
- * recovery code in Workers KV, and nothing else.
+ * The /sync/<id> route keeps one encrypted backup per
+ * recovery code in Workers KV. Google Drive routes live in drive.js.
  *
  * The phone encrypts before sending (public/local/cloud.js): the id is a hash
  * derived from the recovery code, and the contents are AES-GCM with a key
@@ -26,6 +26,8 @@
  *   PUT    /sync/key/<id>   store it (a few hundred bytes; replaces any)
  *   DELETE /sync/key/<id>   remove it
  */
+
+import { handleDrive } from './drive.js';
 
 const ID = /^[0-9a-f]{64}$/;
 const MAX_BYTES = 1024 * 1024;                 // a backup is ~30 KB a year; this is decades
@@ -118,6 +120,7 @@ export async function handleSync(request, env) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/drive/')) return handleDrive(request, env);
     if (pathname.startsWith('/sync/')) return handleSync(request, env);
     // Anything else that isn't a file of the site: let the assets answer (a 404).
     return env.ASSETS ? env.ASSETS.fetch(request) : new Response('not found', { status: 404 });

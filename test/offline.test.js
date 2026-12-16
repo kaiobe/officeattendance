@@ -71,5 +71,11 @@ test('offline worker keeps a complete build, preserves other apps’ caches and 
     handlers.fetch({ request: { method: 'GET', url, mode }, respondWith: (promise) => { work = promise; } });
     assert.equal(await work, expected);
   }
+  for (const path of ['drive/connect', 'drive/callback']) {
+    handlers.fetch({
+      request: { method: 'GET', url: scope + path, mode: 'navigate' },
+      respondWith: () => assert.fail('Google OAuth requests must reach the network'),
+    });
+  }
   assert.deepEqual(fetched, [], 'cached code cannot be mixed with a newer network release');
 });

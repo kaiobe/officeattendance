@@ -37,7 +37,14 @@ export function normaliseCode(raw) {
   return s.match(/.{4}/g).join('-');
 }
 
-const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+function b64(buf) {
+  const bytes = new Uint8Array(buf);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 16384) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 16384));
+  }
+  return btoa(binary);
+}
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
