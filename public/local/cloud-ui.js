@@ -154,7 +154,7 @@ export function setupCloud({ store, transport }) {
     const acts = [];
     if (!st.on) {
       line.className = 'cloud-status off';
-      line.textContent = 'Cloud backup off';
+      line.textContent = 'Automatic backup off';
       acts.push(['cloudOn', 'primary', 'Turn on']);
       acts.push(['cloudRestore', 'ghost', 'Restore…']);
     } else if (st.conflict) {
@@ -168,7 +168,7 @@ export function setupCloud({ store, transport }) {
         : st.last ? `Backed up ${ago(st.last)}` : 'Backed up';
       line.className = `cloud-status ${st.pending && st.error ? 'warn' : 'ok'}`;
       line.textContent = when;
-      acts.push(['cloudShowCode', 'ghost', 'Show code']);
+      acts.push(['cloudShowCode', 'ghost', 'Show recovery code']);
       if (canPasskey) acts.push(['cloudPasskeyAdd', 'ghost', 'Add passkey']);
       acts.push(['cloudRestore', 'ghost', 'Restore…']);
       acts.push(['cloudOff', 'ghost danger', 'Turn off']);

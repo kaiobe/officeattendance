@@ -30,7 +30,7 @@ export function setupDrive({ store, snapshot, showCode, restore, ago }) {
     if (box.hidden) return;
     $('driveStatus').textContent = message || (status.connected
       ? (enabled() ? (meta('driveLast') ? `Backed up ${ago(meta('driveLast'))}` : 'Waiting for first backup')
-        : 'Connected. Automatic backup is off.')
+        : 'Connected · Automatic backup off')
       : 'Google Drive is disconnected');
     $('driveConnect').hidden = status.connected;
     $('driveEnable').hidden = !status.connected || enabled();
@@ -162,9 +162,13 @@ export function setupDrive({ store, snapshot, showCode, restore, ago }) {
       if (document.visibilityState === 'visible') void resume();
     });
     if (result === 'failed') message = 'Google Drive connection failed or was cancelled.';
-    if (result === 'connected') message = 'Connected. Turn on automatic backup or restore an existing copy.';
     if (result) $('settingsBtn').click();
     await resume();
+    if (result && status?.available) {
+      const next = status.connected ? $('driveEnable') : $('driveConnect');
+      $('driveBox').scrollIntoView({ block: 'center' });
+      if (!next.hidden) next.focus({ preventScroll: true });
+    }
   }
 
   return { start, schedule, fetchBackup, rememberCode };

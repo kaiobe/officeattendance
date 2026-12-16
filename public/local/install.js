@@ -137,9 +137,10 @@ export function installLocal() {
     if (movedDefaults) flash(`Standard day now ${fmtClock(NEW_PHONE.stdDayHours)}, ${NEW_PHONE.defaultIn}–${NEW_PHONE.defaultOut}`);
   };
 
-  // Beside cloud backup, the file buttons say they're files, so "Restore…" means the code.
-  $('backupLink').textContent = 'Save file';
-  $('importBtn').textContent = 'Open file…';
+  // Label the portable file actions separately from account and recovery-code backups.
+  $('backupFilesTitle').hidden = false;
+  $('backupLink').textContent = 'Save backup file';
+  $('importBtn').textContent = 'Restore from file…';
   offerInstall();
 }
 

@@ -627,7 +627,10 @@ button.dayline:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .set-backup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .set-backup .ghost { min-height: 44px; display: grid; place-items: center; text-align: center; }
 /* cloud backup's buttons: two across, so four (with passkeys) make a tidy square */
-#cloudActions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#cloudActions, #driveActions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#driveActions .primary { display: grid; place-items: center; grid-column: 1 / -1; min-height: 44px; text-align: center; }
+.backup-title { margin: 0; font-size: 13px; font-weight: 650; }
+#driveBox { scroll-margin-block: 16px; }
 .ghost.icon-sm { width: 34px; height: 32px; padding: 0; display: grid; place-items: center; }
 
 /* ---------- selecting a range by touch (Month tab) ---------- */

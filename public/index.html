@@ -235,21 +235,24 @@
 
     <section class="set-sec" aria-labelledby="secBackup">
       <h3 id="secBackup">Backup</h3>
-      <div class="cloud" id="cloudBox" hidden>
+      <section class="cloud" id="cloudBox" aria-labelledby="cloudBackupTitle" hidden>
+        <h4 class="backup-title" id="cloudBackupTitle">App cloud backup</h4>
         <p class="cloud-status" id="cloudStatus" role="status"></p>
         <div class="set-backup" id="cloudActions"></div>
         <ul class="passkeys" id="cloudPasskeys" hidden></ul>
-      </div>
-      <div class="cloud" id="driveBox" hidden>
+      </section>
+      <section class="cloud" id="driveBox" aria-labelledby="driveBackupTitle" hidden>
+        <h4 class="backup-title" id="driveBackupTitle">Google Drive backup</h4>
         <p class="cloud-status" id="driveStatus" role="status"></p>
-        <div class="set-backup">
-          <a class="ghost linkbtn" id="driveConnect" href="/drive/connect">Connect Google Drive</a>
-          <button class="ghost" id="driveEnable">Turn on Drive backup</button>
-          <button class="ghost" id="driveCode">Show Drive recovery code</button>
+        <div class="set-backup" id="driveActions">
+          <a class="primary linkbtn" id="driveConnect" href="/drive/connect">Connect Google Drive</a>
+          <button class="primary" id="driveEnable">Enable automatic backup</button>
           <button class="ghost" id="driveRestore">Restore from Drive</button>
+          <button class="ghost" id="driveCode">Show recovery code</button>
           <button class="ghost" id="driveDisconnect">Disconnect Drive</button>
         </div>
-      </div>
+      </section>
+      <h4 class="backup-title" id="backupFilesTitle" hidden>Files</h4>
       <div class="set-backup">
         <a class="ghost linkbtn" id="csvLink" download>Export CSV</a>
         <a class="ghost linkbtn" id="backupLink" href="/api/export.json" download>Back up</a>
