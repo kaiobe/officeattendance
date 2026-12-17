@@ -603,10 +603,11 @@ default). From 1 April 2027, the target is 60% of eligible days and hours.
 
 Choose **Quarter** above the summary tiles to see quarter-to-date results and a
 quarter-end projection based on the days entered so far. The financial year runs
-October–September (Q1 Oct–Dec, Q2 Jan–Mar, Q3 Apr–Jun, Q4 Jul–Sep). A surplus in one
-month can offset a shortfall in another within the same quarter. The tracker adds
-the underlying day and hour totals across the quarter. For financial-year totals
-that span the April 2027 change, it applies the relevant rate to each date.
+October–September (Q1 Oct–Dec, Q2 Jan–Mar, Q3 Apr–Jun, Q4 Jul–Sep). The Quarter cards
+average the monthly office-day and office-hour percentages, giving each month
+with eligible work equal weight. The figures below each percentage are monthly
+averages. Months without eligible work are left out. Financial-year totals still
+apply the relevant target to each date.
 
 **The monthly row** shows the same calculations for one month:
 

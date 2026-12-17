@@ -96,6 +96,24 @@ export function hoursStat(s, std, { plans = false, label = 'Office hours' } = {}
   });
 }
 
+/** Quarterly cards show the mean of monthly percentages, with monthly amounts for context. */
+export function quarterAverageStat(stats, { hours = false, missingTimes = 0 } = {}) {
+  const label = hours ? 'Office hours average' : 'Office days average';
+  if (!stats) return block({ label, value: '—' });
+  const { pct: share, targetPct, office, basis, required, monthCount } = stats;
+  const format = hours ? fmtDur : (value) => `${fmtNum(value)} d`;
+  const short = belowTarget(share, targetPct);
+  return block({
+    label,
+    value: pctHtml(share, targetPct),
+    sub: `${format(office)} of ${format(basis)} per month`,
+    noteHtml: `Target ${targetLabel(targetPct)} · ${monthCount} ${plural(monthCount, 'month')}`
+      + (hours && missingTimes ? ` · <span class="warn">${missingTimes} ${plural(missingTimes, 'day')} missing times</span>` : ''),
+    title: `Each month with eligible work counts equally. Average monthly target: ${format(required)}.`,
+    meter: bar(share, targetPct, hours && missingTimes ? 'warning' : short ? 'critical' : 'good'),
+  });
+}
+
 /** A headline duration with its sign and colour: +12h17m, with the h and m small. */
 function signedDurHtml(n) {
   const sg = signed(n, fmtDur);

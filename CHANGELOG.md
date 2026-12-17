@@ -10,6 +10,11 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.5.0 - 2026-12-17
+
+- Quarter results and projections give each month with eligible work equal weight
+  when averaging office-day and office-hour percentages.
+
 ## 2.4.1 - 2026-12-08
 
 - Show the office-day target on attendance cards so the target is visible on touchscreens.

@@ -198,6 +198,7 @@ test('quarters follow the October financial year and separate results from plans
     '2026-10-01': { code: 'H' },
     '2027-03-31': { code: 'H' },
     '2027-04-01': { code: 'O', in: '08:00', out: '16:00' },
+    '2027-06-29': { code: 'H' },
     '2027-06-30': { code: 'H' },
     '2027-07-01': { code: 'O' },
   };
@@ -208,11 +209,15 @@ test('quarters follow the October financial year and separate results from plans
     ['2027-04-01', '2027-06-30'],
     ['2027-07-01', '2027-09-30'],
   ]);
-  assert.equal(s.quarters[1].toDate.reqDays, 0.45);
-  assert.equal(s.quarters[2].toDate.workDays, 1);
-  assert.equal(s.quarters[2].toDate.pctDays, 1);
-  assert.equal(s.quarters[2].plan.workDays, 2);
-  assert.equal(s.quarters[2].plan.pctDays, 0.5);
-  assert.equal(s.quarters[2].plan.reqHrs, 9.6);
+  assert.equal(s.quarters[1].toDate.days.required, 0.45);
+  const { toDate, plan } = s.quarters[2];
+  assert.equal(toDate.days.monthCount, 1);
+  assert.equal(toDate.days.pct, 1);
+  assert.equal(toDate.hours.pct, 1);
+  assert.equal(plan.days.monthCount, 2);
+  assert.equal(plan.days.basis, 1.5);
+  assert.equal(plan.days.pct, 0.5);
+  assert.equal(plan.hours.pct, 0.5);
+  assert.equal(plan.hours.required, 7.2);
   assert.equal(s.quarters[3].toDate, null);
 });
