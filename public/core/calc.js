@@ -152,6 +152,30 @@ function withPlans(pastMins, plannedMins, plannedUntimed, estimatedMins, availab
   };
 }
 
+function averageMonthStats(months, pctKey, officeKey, basisKey, targetKey, reqKey) {
+  const counted = months.filter((month) => month[pctKey] != null);
+  if (!counted.length) return null;
+  const average = (key) => counted.reduce((sum, month) => sum + month[key], 0) / counted.length;
+  return {
+    monthCount: counted.length,
+    pct: average(pctKey),
+    office: average(officeKey),
+    basis: average(basisKey),
+    targetPct: average(targetKey),
+    required: round2(average(reqKey)),
+  };
+}
+
+function quarterStats(months, plans) {
+  return {
+    days: averageMonthStats(months, 'pctDays', 'officeDays', 'workDays', 'dayTargetPct', 'reqDays'),
+    hours: plans
+      ? averageMonthStats(months, 'projPctHrs', 'projOfficeHrs', 'availableHrs', 'hourTargetPct', 'projReqHrs')
+      : averageMonthStats(months, 'pastPctHrs', 'pastOfficeHrs', 'pastAvailableHrs', 'pastHourTargetPct', 'pastReqHrs'),
+    missingTimes: months.reduce((sum, month) => sum + month.untimedPastOfficeDays, 0),
+  };
+}
+
 /** Financial-year rollup by month and quarter, plus year to date and full year. */
 export function buildSummary(fy, days, settings, todayStr) {
   const months = fyMonths(fy).map(({ year, month }) => {
@@ -183,16 +207,17 @@ export function buildSummary(fy, days, settings, todayStr) {
   };
 
   const quarters = Array.from({ length: 4 }, (_, i) => {
-    const dates = months.slice(i * 3, i * 3 + 3).flatMap((m) => m.dates);
-    const firstDate = dates[0];
-    const lastDate = dates.at(-1);
-    const datesToDate = dates.filter((date) => date <= todayStr);
+    const quarterMonths = months.slice(i * 3, i * 3 + 3);
+    const firstDate = quarterMonths[0].dates[0];
+    const lastDate = quarterMonths.at(-1).dates.at(-1);
+    const monthsToDate = quarterMonths.filter((m) => m.dates[0] <= todayStr).map((m) =>
+      m.dates.at(-1) <= todayStr ? m : summarise(m.dates.filter((date) => date <= todayStr), days, settings, todayStr));
     return {
       number: i + 1,
       firstDate,
       lastDate,
-      toDate: datesToDate.length ? summarise(datesToDate, days, settings, todayStr) : null,
-      plan: summarise(dates, days, settings, todayStr),
+      toDate: monthsToDate.length ? quarterStats(monthsToDate, false) : null,
+      plan: quarterStats(quarterMonths, true),
     };
   });
 

@@ -10,6 +10,11 @@ Versions are `MAJOR.MINOR.PATCH`:
 `npm run bump [major|minor|patch]` moves the number in every place it appears
 and opens an entry here. Nothing else should edit a version by hand.
 
+## 2.6.0 - 2026-12-17
+
+- Quarter results and projections give each month with eligible work equal weight
+  when averaging office-day and office-hour percentages.
+
 ## 2.5.1 - 2026-12-17
 
 - Label each backup destination and show the Google Drive controls after sign-in.

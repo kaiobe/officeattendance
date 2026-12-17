@@ -1,7 +1,7 @@
 /** The banner: office days, office hours against the target, and day length, for the chosen period. */
 import { S } from './state.js';
 import { $, nowHHMM } from './format.js';
-import { daysStat, hoursStat, dayLengthStat } from './stat.js';
+import { daysStat, hoursStat, dayLengthStat, quarterAverageStat } from './stat.js';
 import { pad, isTime, MONTH_SHORT, parseIso } from '../lib/dates.js';
 import { summarise } from '../core/calc.js';
 
@@ -36,14 +36,13 @@ function renderQuarter(tiles) {
   const defaultIdx = Math.floor(S.summary.mtd.monthIndex / 3);
   const idx = S.quarterIdx ?? defaultIdx;
   const quarter = quarters[idx];
-  const std = S.settings.stdDayHours;
   const ended = quarter.lastDate < S.today;
-  const rows = (heading, stats, plans, note = '') => `
+  const rows = (heading, stats, note = '') => `
     <h3 class="quarter-head">${heading}${note ? ` <span class="quarter-note">· ${note}</span>` : ''}</h3>
-    <div class="tile hero">${daysStat(stats)}</div>
-    <div class="tile">${hoursStat(stats, std, { plans })}</div>`;
-  tiles.innerHTML = (quarter.toDate ? rows(ended ? 'Quarter results' : 'Quarter to date', quarter.toDate, false) : '')
-    + (ended ? '' : rows('Quarter-end projection', quarter.plan, true, 'Based on entered days'));
+    <div class="tile hero">${quarterAverageStat(stats.days)}</div>
+    <div class="tile">${quarterAverageStat(stats.hours, { hours: true, missingTimes: stats.missingTimes })}</div>`;
+  tiles.innerHTML = (quarter.toDate ? rows(ended ? 'Quarter results' : 'Quarter to date', quarter.toDate) : '')
+    + (ended ? '' : rows('Quarter-end projection', quarter.plan, 'Based on entered days'));
   $('tilesTitle').textContent = `FY${S.fy} ${quarterName(quarter)}`;
   $('quarterSel').innerHTML = quarters
     .map((q, i) => `<option value="${i}" ${i === idx ? 'selected' : ''}>${quarterName(q)}</option>`)
